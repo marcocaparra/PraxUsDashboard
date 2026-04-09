@@ -1,0 +1,708 @@
+import { startTransition, useState } from 'react'
+import {
+  Bell,
+  BrainCircuit,
+  ChevronRight,
+  CircleDashed,
+} from 'lucide-react'
+
+import { MobileSidebarButton, Sidebar } from './components/Sidebar'
+import {
+  AreaChart,
+  BarList,
+  DistributionBars,
+  DonutCard,
+  InsightList,
+  MetricCard,
+  PeriodPills,
+  SectionBadge,
+  SectionIntro,
+  SpotlightCard,
+  StatPillGrid,
+  Surface,
+} from './components/dashboard-ui'
+import {
+  navigation,
+  overviewByPeriod,
+  pageMeta,
+  paymentScores,
+  periodOptions,
+  responseScores,
+  riskScores,
+  segmentProfiles,
+  strategyProfiles,
+  type PageId,
+  type PeriodKey,
+  type SectionId,
+} from './data/dashboardData'
+import { formatCurrency, formatInteger, formatPercent } from './lib/format'
+
+const expandedByDefault: Record<SectionId, boolean> = {
+  dashboard: true,
+  scores: true,
+  segmentation: false,
+  strategies: false,
+}
+
+function joinClassNames(...parts: Array<string | false | null | undefined>) {
+  return parts.filter(Boolean).join(' ')
+}
+
+function App() {
+  const [activePeriod, setActivePeriod] = useState<PeriodKey>('90d')
+  const [activePage, setActivePage] = useState<PageId>('overview')
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const [expandedSections, setExpandedSections] = useState<Record<SectionId, boolean>>(expandedByDefault)
+
+  const meta = pageMeta[activePage]
+  const snapshot = overviewByPeriod[activePeriod]
+  const activeSectionLabel = navigation.find((group) => group.id === meta.section)?.label ?? 'Dashboard'
+
+  const handleSelectPage = (page: PageId, section: SectionId) => {
+    startTransition(() => {
+      setActivePage(page)
+      setExpandedSections((current) => ({ ...current, [section]: true }))
+      setMobileSidebarOpen(false)
+    })
+  }
+
+  const handleToggleSection = (section: SectionId) => {
+    const group = navigation.find((entry) => entry.id === section)
+    startTransition(() => {
+      setExpandedSections((current) => ({ ...current, [section]: !current[section] }))
+      if (!expandedSections[section] && group) {
+        setActivePage(group.pages[0].id)
+      }
+    })
+  }
+
+  const handleChangePeriod = (value: string) => {
+    startTransition(() => {
+      setActivePeriod(value as PeriodKey)
+    })
+  }
+
+  return (
+    <div className="min-h-screen bg-[#f6f7ff] px-4 py-4 text-[#16183d] antialiased lg:px-5">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute left-[-8%] top-[8%] h-[28rem] w-[28rem] rounded-full bg-[#4431A0]/10 blur-[120px]" />
+        <div className="absolute right-[-6%] top-[-6%] h-[22rem] w-[22rem] rounded-full bg-[#8c7ffb]/12 blur-[120px]" />
+        <div className="absolute bottom-[-12%] left-[30%] h-[18rem] w-[18rem] rounded-full bg-[#d8d2ff]/35 blur-[100px]" />
+      </div>
+
+      <div className="relative mx-auto flex max-w-[1580px] gap-4">
+        <Sidebar
+          navigation={navigation}
+          activePage={activePage}
+          expandedSections={expandedSections}
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+          onToggleSection={handleToggleSection}
+          onSelectPage={handleSelectPage}
+        />
+
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <Surface className="overflow-hidden px-5 py-5 sm:px-6">
+            <div className="flex flex-col gap-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <MobileSidebarButton onClick={() => setMobileSidebarOpen(true)} />
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#8388a8]">
+                      <span>{activeSectionLabel}</span>
+                      <ChevronRight className="h-4 w-4" />
+                      <span className="text-[#4e5577]">{meta.title}</span>
+                    </div>
+                    <SectionIntro eyebrow={meta.eyebrow} title={meta.title} description={meta.description} />
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  <div className="hidden items-center gap-3 rounded-[24px] border border-[#eceffc] bg-[#fafbff] px-4 py-3 lg:flex">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f1eeff] text-[#4431A0]">
+                      <BrainCircuit className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7a80a2]">
+                        Leitura ativa
+                      </p>
+                      <p className="text-sm font-semibold text-[#17183f]">IA ajustando estratégia em tempo real</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#eceffc] bg-white text-[#6a7296] transition hover:border-[#d4ccff] hover:text-[#4431A0]"
+                    >
+                      <Bell className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-2xl bg-[#171b4e] px-4 py-3 text-sm font-semibold text-white shadow-[0_18px_34px_rgba(23,27,78,0.2)] transition hover:translate-y-[-1px]"
+                    >
+                      <img src="/praxus-mark-white.svg" alt="PraxUs AI" className="h-4 w-4" />
+                      Modo demo pronto
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#8087aa]">
+                  <span className="rounded-full border border-[#eceffc] bg-white px-3 py-1.5">Operação nacional</span>
+                  <span className="rounded-full border border-[#eceffc] bg-white px-3 py-1.5">
+                    Carteira analisada: {formatInteger(snapshot.kpis.analyzedByAi)}
+                  </span>
+                  <span className="rounded-full border border-[#eceffc] bg-white px-3 py-1.5">
+                    Próxima ação guiada por score e cluster
+                  </span>
+                </div>
+                <PeriodPills items={periodOptions} active={activePeriod} onChange={handleChangePeriod} />
+              </div>
+            </div>
+          </Surface>
+
+          <main key={`${activePage}-${activePeriod}`} className="page-reveal flex flex-col gap-4">
+            {renderPage(activePage, activePeriod)}
+          </main>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function renderPage(activePage: PageId, activePeriod: PeriodKey) {
+  const snapshot = overviewByPeriod[activePeriod]
+
+  if (activePage === 'overview') {
+    return <OverviewPage activePeriod={activePeriod} />
+  }
+
+  if (activePage === 'demographics') {
+    const dominantAge = [...snapshot.ages].sort((a, b) => b.value - a.value)[0]
+    const dominantGender = [...snapshot.gender].sort((a, b) => b.value - a.value)[0]
+
+    return (
+      <>
+        <div className="grid gap-4 xl:grid-cols-4">
+          <MetricCard label="Faixa dominante" value={dominantAge.label} detail={`${dominantAge.value}% da carteira`} />
+          <MetricCard label="Perfil predominante" value={dominantGender.label} detail={`${dominantGender.value}% da carteira`} tone="neutral" />
+          <MetricCard label="Ticket mais sensível" value="R$ 2,8 mil" detail="Melhor resposta entre 35-44 anos" tone="neutral" />
+          <MetricCard label="Atraso com maior aderência" value="16 a 30 dias" detail="Onde a IA encontra maior elasticidade" tone="deep" />
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
+          <DistributionBars
+            title="Distribuição por faixa etária"
+            subtitle="Faixa 35-44 e 45-54 concentram volume, saldo e melhor resposta a personalização."
+            items={snapshot.ages}
+          />
+          <DonutCard
+            title="Gênero na carteira"
+            subtitle="Distribuição equilibrada com ajustes finos de linguagem por cluster."
+            slices={snapshot.gender}
+            centerLabel="Equilíbrio"
+            centerValue="95%"
+          />
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-[1.12fr_0.88fr]">
+          <Surface className="overflow-hidden">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+                  Personas acionáveis
+                </h3>
+                <p className="mt-1 text-sm font-medium text-[#72779a]">
+                  Recortes sintetizados pela IA para orientar tom, canal e cadência.
+                </p>
+              </div>
+              <SectionBadge>Recorte premium</SectionBadge>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  name: 'Gestores pragmáticos',
+                  age: '35-44 anos',
+                  copy: 'Preferem linguagem objetiva, link direto e reforço de prazo.',
+                },
+                {
+                  name: 'Explicativos cautelosos',
+                  age: '45-54 anos',
+                  copy: 'Aderem melhor quando entendem valor, origem da cobrança e próximos passos.',
+                },
+                {
+                  name: 'Flexíveis em acordo',
+                  age: '25-34 anos',
+                  copy: 'Respondem rápido a simulações simples e parcelamento sem fricção.',
+                },
+              ].map((persona, index) => (
+                <div
+                  key={persona.name}
+                  className="rounded-[24px] border border-[#eceffc] bg-[linear-gradient(180deg,#ffffff,#faf9ff)] p-5 shadow-[0_16px_30px_rgba(16,19,56,0.05)]"
+                >
+                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f2efff] font-semibold text-[#4431A0]">
+                    0{index + 1}
+                  </div>
+                  <p className="font-['Manrope'] text-xl font-extrabold tracking-[-0.04em] text-[#17183f]">{persona.name}</p>
+                  <p className="mt-2 text-sm font-semibold text-[#5d66a6]">{persona.age}</p>
+                  <p className="mt-3 text-sm font-medium leading-7 text-[#6f7596]">{persona.copy}</p>
+                </div>
+              ))}
+            </div>
+          </Surface>
+
+          <InsightList title="Leituras demográficas" items={snapshot.highlights} />
+        </div>
+      </>
+    )
+  }
+
+  if (activePage === 'channels') {
+    return (
+      <>
+        <div className="grid gap-4 xl:grid-cols-4">
+          <MetricCard label="Canal líder" value={snapshot.channels[0].label} detail={`${snapshot.channels[0].value}% do volume ativo`} />
+          <MetricCard label="Melhor janela" value="09h - 11h" detail="Maior taxa de resposta nos clusters objetivos" tone="neutral" />
+          <MetricCard label="Canal de reforço" value="SMS" detail="Escala urgência sem elevar ruído" tone="neutral" />
+          <MetricCard label="Escalonamento" value="Voz + e-mail" detail="Usado em perfis resistentes e alto ticket" tone="deep" />
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
+          <BarList
+            title="Peso dos canais na operação"
+            subtitle="Mix equilibrado com dominância do WhatsApp na recuperação de curto prazo."
+            items={snapshot.channels}
+          />
+          <Surface className="h-full">
+            <div className="mb-6">
+              <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+                Sequência recomendada
+              </h3>
+              <p className="mt-1 text-sm font-medium text-[#72779a]">
+                Jornada mockada de contato que reforça a sensação de produto funcional.
+              </p>
+            </div>
+            <div className="space-y-4">
+              {[
+                ['Toque 1', 'WhatsApp curto com CTA claro', '#4431A0'],
+                ['Toque 2', 'SMS de lembrete com senso de prazo', '#7D6CF1'],
+                ['Toque 3', 'WhatsApp explicativo ou acordo assistido', '#A99CF9'],
+                ['Toque 4', 'E-mail detalhado ou voz para escalonamento', '#DCD7FF'],
+              ].map(([step, text, color]) => (
+                <div key={step} className="flex items-center gap-4 rounded-2xl border border-[#edf0fb] bg-[#fafbff] px-4 py-4">
+                  <span className="h-11 w-11 rounded-2xl" style={{ backgroundColor: `${color}20` }}>
+                    <span
+                      className="flex h-full w-full items-center justify-center text-sm font-bold"
+                      style={{ color: color as string }}
+                    >
+                      {step.split(' ')[1]}
+                    </span>
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#17183f]">{step}</p>
+                    <p className="text-sm font-medium text-[#6f7596]">{text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Surface>
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-[0.88fr_1.12fr]">
+          <InsightList title="O que a IA observou" items={snapshot.highlights} tone="deep" />
+          <InsightList title="Ajustes recomendados" items={snapshot.alerts} />
+        </div>
+      </>
+    )
+  }
+
+  if (activePage === 'response') {
+    return <ScorePage kind="response" activePeriod={activePeriod} />
+  }
+
+  if (activePage === 'payment') {
+    return <ScorePage kind="payment" activePeriod={activePeriod} />
+  }
+
+  if (activePage === 'risk') {
+    return <ScorePage kind="risk" activePeriod={activePeriod} />
+  }
+
+  if (activePage === 'objectives' || activePage === 'explanatory' || activePage === 'negotiable' || activePage === 'resistant') {
+    const segment = segmentProfiles[activePage]
+
+    return (
+      <>
+        <SpotlightCard
+          accent={segment.accent}
+          title="Cluster em foco"
+          headline={`${segment.label} | ${segment.stats[activePeriod].share}% da carteira`}
+          description={segment.summary}
+          tags={segment.signals}
+        />
+
+        <div className="grid gap-4 xl:grid-cols-4">
+          <MetricCard
+            label="Clientes no cluster"
+            value={formatInteger(segment.stats[activePeriod].count)}
+            detail="Casos ativos nesta janela"
+            sparkline={segment.distribution.map((item) => item.value)}
+          />
+          <MetricCard
+            label="Participação"
+            value={formatPercent(segment.stats[activePeriod].share, 0)}
+            detail="Peso sobre a carteira em cobrança"
+            tone="neutral"
+          />
+          <MetricCard
+            label="Ticket médio"
+            value={formatCurrency(segment.stats[activePeriod].averageTicket)}
+            detail="Valor médio para esse perfil"
+            tone="neutral"
+          />
+          <MetricCard
+            label="Lift esperado"
+            value={formatPercent(segment.stats[activePeriod].expectedLift, 0)}
+            detail="Ganho ao aplicar abordagem ideal"
+            tone="deep"
+          />
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
+          <BarList
+            title="Comportamento típico"
+            subtitle={segment.typicalBehavior}
+            items={segment.distribution}
+          />
+          <InsightList
+            title="Ação ideal"
+            items={[segment.idealAction, ...segment.signals.map((item) => `Sinal predominante: ${item}`)]}
+            tone="deep"
+          />
+        </div>
+
+        <Surface>
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+                Mapa de segmentação
+              </h3>
+              <p className="mt-1 text-sm font-medium text-[#72779a]">
+                Todos os clusters em uma leitura única para reforçar a sensação de inteligência aplicada.
+              </p>
+            </div>
+            <SectionBadge>Comparativo</SectionBadge>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {Object.values(segmentProfiles).map((profile) => {
+              const isActive = profile.id === activePage
+              return (
+                <button
+                  key={profile.id}
+                  type="button"
+                  onClick={() => null}
+                  className={joinClassNames(
+                    'rounded-[24px] border p-5 text-left transition',
+                    isActive
+                      ? 'border-[#d6d0ff] bg-[linear-gradient(180deg,#ffffff,#f6f3ff)] shadow-[0_18px_36px_rgba(68,49,160,0.12)]'
+                      : 'border-[#eef1fb] bg-[#fbfcff]',
+                  )}
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ backgroundColor: `${profile.accent}14`, color: profile.accent }}>
+                      {profile.label.split(' ')[0]}
+                    </span>
+                    <span className="font-['Manrope'] text-xl font-extrabold tracking-[-0.04em] text-[#17183f]">
+                      {formatPercent(profile.stats[activePeriod].share, 0)}
+                    </span>
+                  </div>
+                  <p className="font-semibold text-[#17183f]">{profile.label}</p>
+                  <p className="mt-2 text-sm font-medium leading-6 text-[#6d7392]">{profile.summary}</p>
+                </button>
+              )
+            })}
+          </div>
+        </Surface>
+      </>
+    )
+  }
+
+  const strategy = strategyProfiles[activePage]
+
+  return (
+    <>
+      <SpotlightCard
+        accent={strategy.accent}
+        title="Central de decisão"
+        headline={`${strategy.label} | ${strategy.stats[activePeriod].share}% dos casos sugeridos`}
+        description={strategy.summary}
+        tags={strategy.tags}
+      />
+
+      <div className="grid gap-4 xl:grid-cols-4">
+        <MetricCard
+          label="Casos indicados"
+          value={formatInteger(strategy.stats[activePeriod].cases)}
+          detail="Clientes alinhados a essa estratégia"
+          sparkline={strategy.cadence.map((point) => point.value)}
+        />
+        <MetricCard
+          label="Participação"
+          value={formatPercent(strategy.stats[activePeriod].share, 0)}
+          detail="Peso no plano recomendado"
+          tone="neutral"
+        />
+        <MetricCard
+          label="Resultado esperado"
+          value={formatPercent(strategy.stats[activePeriod].expectedResult, 0)}
+          detail="Conversão simulada pela IA"
+          tone="neutral"
+        />
+        <MetricCard
+          label="Tempo médio"
+          value={strategy.stats[activePeriod].avgTime}
+          detail="Janela até avanço real"
+          tone="deep"
+        />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[0.98fr_1.02fr]">
+        <AreaChart
+          title="Cadência recomendada"
+          subtitle="Distribuição do esforço ao longo da jornada dessa estratégia."
+          points={strategy.cadence}
+          accent={strategy.accent}
+          suffix="%"
+        />
+        <InsightList title="Resultado esperado" items={strategy.outcomes} tone="deep" />
+      </div>
+
+      <Surface>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <div>
+            <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+              Estratégias em paralelo
+            </h3>
+            <p className="mt-1 text-sm font-medium text-[#72779a]">
+              Visual que reforça a ideia de uma IA que não só mede, mas sugere o que fazer.
+            </p>
+          </div>
+          <SectionBadge>Recomendação</SectionBadge>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {Object.values(strategyProfiles).map((profile) => {
+            const isActive = profile.id === activePage
+            return (
+              <div
+                key={profile.id}
+                className={joinClassNames(
+                  'rounded-[24px] border p-5 shadow-[0_16px_30px_rgba(16,19,56,0.04)]',
+                  isActive ? 'border-[#d8d2ff] bg-[#f7f4ff]' : 'border-[#eef1fb] bg-[#fcfdff]',
+                )}
+              >
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-[#17183f]">{profile.label}</p>
+                    <p className="mt-2 text-sm font-medium leading-6 text-[#6d7392]">{profile.summary}</p>
+                  </div>
+                  <CircleDashed className="h-5 w-5 shrink-0" style={{ color: profile.accent }} />
+                </div>
+                <div className="flex items-end justify-between">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#848aaa]">Resultado</p>
+                    <p className="font-['Manrope'] text-2xl font-extrabold tracking-[-0.04em] text-[#17183f]">
+                      {formatPercent(profile.stats[activePeriod].expectedResult, 0)}
+                    </p>
+                  </div>
+                  <span
+                    className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                    style={{ backgroundColor: `${profile.accent}14`, color: profile.accent }}
+                  >
+                    {formatInteger(profile.stats[activePeriod].cases)} casos
+                  </span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </Surface>
+    </>
+  )
+}
+
+function OverviewPage({ activePeriod }: { activePeriod: PeriodKey }) {
+  const snapshot = overviewByPeriod[activePeriod]
+
+  return (
+    <>
+      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-5">
+        <MetricCard
+          label="Total de clientes"
+          value={formatInteger(snapshot.kpis.totalClients)}
+          detail="Base monitorada na operação"
+          sparkline={snapshot.trend.map((point) => point.value)}
+        />
+        <MetricCard
+          label="Total em cobrança"
+          value={formatInteger(snapshot.kpis.totalInCollection)}
+          detail="Clientes ativos na régua adaptativa"
+          tone="neutral"
+          sparkline={snapshot.channels.map((channel) => channel.value)}
+        />
+        <MetricCard
+          label="Valor total em aberto"
+          value={formatCurrency(snapshot.kpis.openValue)}
+          detail="Saldo vivo em recuperação"
+          tone="neutral"
+          sparkline={[24, 30, 28, 34, 38]}
+        />
+        <MetricCard
+          label="Clientes analisados pela IA"
+          value={formatInteger(snapshot.kpis.analyzedByAi)}
+          detail="Classificação ativa por score e cluster"
+          tone="neutral"
+          sparkline={[68, 74, 79, 82, 89]}
+        />
+        <MetricCard
+          label="Taxa de inadimplência do mês"
+          value={formatPercent(snapshot.kpis.delinquencyRate)}
+          detail="Última leitura consolidada"
+          tone="deep"
+          sparkline={snapshot.trend.map((point) => point.value)}
+        />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[1.12fr_0.88fr]">
+        <AreaChart
+          title="Evolução da inadimplência"
+          subtitle="Leitura executiva da carteira com foco na estabilidade da régua e no comportamento do atraso."
+          points={snapshot.trend}
+          accent="#4431A0"
+        />
+        <BarList
+          title="Principal canal utilizado"
+          subtitle="A IA prioriza o canal com melhor combinação entre resposta, velocidade e recuperabilidade."
+          items={snapshot.channels}
+        />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[0.92fr_1.08fr]">
+        <DonutCard
+          title="Recorte demográfico"
+          subtitle="Distribuição por gênero da carteira em cobrança."
+          slices={snapshot.gender}
+          centerLabel="Carteira lida"
+          centerValue={formatPercent(snapshot.kpis.analyzedByAi / snapshot.kpis.totalClients * 100, 0)}
+        />
+        <DistributionBars
+          title="Faixa etária"
+          subtitle="Faixas centrais da vida produtiva concentram maior valor e melhor previsibilidade de cobrança."
+          items={snapshot.ages}
+        />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[1.06fr_0.94fr]">
+        <InsightList title="Sinais estratégicos da operação" items={snapshot.highlights} tone="deep" />
+        <InsightList title="Alertas e oportunidades" items={snapshot.alerts} />
+      </div>
+    </>
+  )
+}
+
+function ScorePage({
+  kind,
+  activePeriod,
+}: {
+  kind: 'response' | 'payment' | 'risk'
+  activePeriod: PeriodKey
+}) {
+  const score = kind === 'response' ? responseScores[activePeriod] : kind === 'payment' ? paymentScores[activePeriod] : riskScores[activePeriod]
+  const headline =
+    kind === 'response'
+      ? 'Score médio de resposta'
+      : kind === 'payment'
+        ? 'Score médio de pagamento'
+        : 'Clientes em alto risco'
+
+  const detail =
+    kind === 'response'
+      ? 'Mostra probabilidade de abertura, leitura e resposta.'
+      : kind === 'payment'
+        ? 'Combina intenção de pagamento, prazo e elasticidade a acordo.'
+        : 'Mostra os casos que pedem mudança de canal, firmeza ou escalonamento.'
+
+  const primaryValue =
+    kind === 'risk' ? `${formatInteger(score.average)} clientes` : `${score.average}/100`
+
+  const secondaryLabel =
+    kind === 'response'
+      ? 'Resistência elevada'
+      : kind === 'payment'
+        ? 'Sensíveis a acordo'
+        : 'Casos com resistência elevada'
+
+  const secondaryValue =
+    kind === 'risk'
+      ? `${formatInteger(score.secondary)} casos`
+      : `${score.secondary}%`
+
+  return (
+    <>
+      <StatPillGrid items={score.highlights} />
+
+      <div className="grid gap-4 xl:grid-cols-4">
+        <MetricCard label={headline} value={primaryValue} detail={detail} sparkline={score.trend.map((point) => point.value)} />
+        <MetricCard label="Tendência da janela" value={score.highlights[1].value} detail="Variação visual mockada por período" tone="neutral" />
+        <MetricCard label={secondaryLabel} value={secondaryValue} detail="Faixa que mais pede ajuste da régua" tone="neutral" />
+        <MetricCard label="Leitura recomendada" value="Ação guiada" detail="A IA prioriza a próxima melhor abordagem" tone="deep" />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[1.08fr_0.92fr]">
+        <AreaChart
+          title={headline}
+          subtitle={detail}
+          points={score.trend}
+          accent={kind === 'risk' ? '#1D255A' : kind === 'payment' ? '#7D6CF1' : '#4431A0'}
+          suffix={kind === 'risk' ? '' : ''}
+        />
+        <DistributionBars
+          title="Distribuição"
+          subtitle="Como os clientes se espalham pelas faixas observadas na leitura atual."
+          items={score.distribution}
+        />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[0.94fr_1.06fr]">
+        <InsightList title="Insights acionáveis" items={score.insights} tone="deep" />
+        <Surface>
+          <div className="mb-5">
+            <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">Conexão entre score e ação</h3>
+            <p className="mt-1 text-sm font-medium text-[#72779a]">
+              Pequeno bloco editorial para reforçar a narrativa de inteligência aplicada e recomendação.
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              ['Detectar', 'A IA lê resposta, atraso e histórico para priorizar esforço.'],
+              ['Ajustar', 'Cada cluster recebe tom, canal e ritmo diferentes.'],
+              ['Converter', 'A régua muda de estratégia antes que a carteira perca tração.'],
+            ].map(([title, copy], index) => (
+              <div key={title} className="rounded-[24px] border border-[#edf0fb] bg-[#fafbff] p-5">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f1eeff] font-semibold text-[#4431A0]">
+                  0{index + 1}
+                </div>
+                <p className="font-semibold text-[#17183f]">{title}</p>
+                <p className="mt-3 text-sm font-medium leading-7 text-[#6e7495]">{copy}</p>
+              </div>
+            ))}
+          </div>
+        </Surface>
+      </div>
+    </>
+  )
+}
+
+export default App

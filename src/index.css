@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-primary: #4431a0;
+  --color-brand-primary-soft: #4431a01a;
+  --color-brand-deep: #101938;
+}
+
+:root {
+  font-family: 'Inter', sans-serif;
+  color: #17183f;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 247, 255, 0.98)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(68, 49, 160, 0.05) 0,
+      rgba(68, 49, 160, 0.05) 1px,
+      transparent 1px,
+      transparent 84px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(68, 49, 160, 0.04) 0,
+      rgba(68, 49, 160, 0.04) 1px,
+      transparent 1px,
+      transparent 84px
+    );
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(68, 49, 160, 0.16);
+  color: #17183f;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(237, 240, 251, 0.8);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(68, 49, 160, 0.35), rgba(68, 49, 160, 0.18));
+  border-radius: 999px;
+  border: 2px solid rgba(247, 248, 255, 0.92);
+}
+
+.page-reveal {
+  animation: page-reveal 460ms cubic-bezier(0.2, 0.9, 0.24, 1);
+}
+
+@keyframes page-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

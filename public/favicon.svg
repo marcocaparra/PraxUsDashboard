@@ -1,0 +1,18 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="orbit" x1="21" y1="16" x2="110" y2="113" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101938" />
+      <stop offset="0.55" stop-color="#4431A0" />
+      <stop offset="1" stop-color="#8D82F8" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#0E102A" />
+  <g stroke="url(#orbit)" stroke-width="7" stroke-linecap="round">
+    <ellipse cx="64" cy="64" rx="43" ry="18" transform="rotate(45 64 64)" />
+    <ellipse cx="64" cy="64" rx="43" ry="18" transform="rotate(-45 64 64)" />
+    <ellipse cx="64" cy="64" rx="31" ry="12" transform="rotate(45 64 64)" />
+    <ellipse cx="64" cy="64" rx="31" ry="12" transform="rotate(-45 64 64)" />
+    <path d="M47 47L81 81" />
+    <path d="M81 47L47 81" />
+  </g>
+</svg>

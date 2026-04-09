@@ -1,0 +1,10 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="white" stroke-width="7" stroke-linecap="round">
+    <ellipse cx="64" cy="64" rx="43" ry="18" transform="rotate(45 64 64)" />
+    <ellipse cx="64" cy="64" rx="43" ry="18" transform="rotate(-45 64 64)" />
+    <ellipse cx="64" cy="64" rx="31" ry="12" transform="rotate(45 64 64)" />
+    <ellipse cx="64" cy="64" rx="31" ry="12" transform="rotate(-45 64 64)" />
+    <path d="M47 47L81 81" />
+    <path d="M81 47L47 81" />
+  </g>
+</svg>
