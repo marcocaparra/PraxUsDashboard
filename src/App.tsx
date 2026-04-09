@@ -43,8 +43,153 @@ function joinClassNames(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(' ')
 }
 
+type PeriodFilter = PeriodKey | 'all'
+
+const basePeriods: PeriodKey[] = ['30d', '90d', '180d', '360d']
+
+function sum(values: number[]) {
+  return values.reduce((total, value) => total + value, 0)
+}
+
+function average(values: number[], digits = 0) {
+  if (!values.length) return 0
+  const factor = 10 ** digits
+  return Math.round((sum(values) / values.length) * factor) / factor
+}
+
+function aggregateTrendSeries(seriesList: Array<{ label: string; value: number }[]>) {
+  const base = seriesList[seriesList.length - 1] ?? []
+  return base.map((point, index) => ({
+    label: point.label,
+    value: average(seriesList.map((series) => series[index]?.value ?? point.value), 1),
+  }))
+}
+
+function aggregateBars<T extends { label: string; value: number; color: string; note?: string }>(
+  seriesList: T[][],
+): T[] {
+  const base = seriesList[seriesList.length - 1] ?? []
+  return base.map((point, index) => ({
+    ...point,
+    value: average(seriesList.map((series) => series[index]?.value ?? point.value)),
+    note: point.note ?? seriesList.map((series) => series[index]?.note).find(Boolean),
+  }))
+}
+
+function uniqueItems(groups: string[][], limit: number) {
+  return [...new Set(groups.flat())].slice(0, limit)
+}
+
+function formatAverageDays(values: string[]) {
+  const numericValues = values
+    .map((value) => Number.parseFloat(value.replace(' dias', '').replace(' dia', '').replace(',', '.')))
+    .filter((value) => Number.isFinite(value))
+  const result = average(numericValues, 1).toFixed(1).replace('.', ',')
+  return `${result} dias`
+}
+
+const aggregateOverviewSnapshot = (() => {
+  const snapshots = basePeriods.map((period) => overviewByPeriod[period])
+
+  return {
+    kpis: {
+      totalClients: sum(snapshots.map((snapshot) => snapshot.kpis.totalClients)),
+      totalInCollection: sum(snapshots.map((snapshot) => snapshot.kpis.totalInCollection)),
+      openValue: sum(snapshots.map((snapshot) => snapshot.kpis.openValue)),
+      analyzedByAi: sum(snapshots.map((snapshot) => snapshot.kpis.analyzedByAi)),
+      delinquencyRate: average(snapshots.map((snapshot) => snapshot.kpis.delinquencyRate), 1),
+    },
+    trend: aggregateTrendSeries(snapshots.map((snapshot) => snapshot.trend)),
+    channels: aggregateBars(snapshots.map((snapshot) => snapshot.channels)),
+    gender: aggregateBars(snapshots.map((snapshot) => snapshot.gender)),
+    ages: aggregateBars(snapshots.map((snapshot) => snapshot.ages)),
+    highlights: uniqueItems(snapshots.map((snapshot) => snapshot.highlights), 3),
+    alerts: uniqueItems(snapshots.map((snapshot) => snapshot.alerts), 3),
+  }
+})()
+
+const aggregateResponseScore = {
+  average: average(basePeriods.map((period) => responseScores[period].average)),
+  secondary: average(basePeriods.map((period) => responseScores[period].secondary)),
+  trend: aggregateTrendSeries(basePeriods.map((period) => responseScores[period].trend)),
+  distribution: aggregateBars(basePeriods.map((period) => responseScores[period].distribution)),
+  insights: uniqueItems(basePeriods.map((period) => responseScores[period].insights), 3),
+}
+
+const aggregatePaymentScore = {
+  average: average(basePeriods.map((period) => paymentScores[period].average)),
+  secondary: average(basePeriods.map((period) => paymentScores[period].secondary)),
+  trend: aggregateTrendSeries(basePeriods.map((period) => paymentScores[period].trend)),
+  distribution: aggregateBars(basePeriods.map((period) => paymentScores[period].distribution)),
+  insights: uniqueItems(basePeriods.map((period) => paymentScores[period].insights), 3),
+}
+
+const aggregateRiskScore = {
+  average: average(basePeriods.map((period) => riskScores[period].average)),
+  secondary: average(basePeriods.map((period) => riskScores[period].secondary)),
+  trend: aggregateTrendSeries(basePeriods.map((period) => riskScores[period].trend)),
+  distribution: aggregateBars(basePeriods.map((period) => riskScores[period].distribution)),
+  insights: uniqueItems(basePeriods.map((period) => riskScores[period].insights), 3),
+}
+
+function getOverviewSnapshot(period: PeriodFilter) {
+  return period === 'all' ? aggregateOverviewSnapshot : overviewByPeriod[period]
+}
+
+function getScoreSnapshot(kind: 'response' | 'payment' | 'risk', period: PeriodFilter) {
+  if (period === 'all') {
+    return kind === 'response' ? aggregateResponseScore : kind === 'payment' ? aggregatePaymentScore : aggregateRiskScore
+  }
+
+  return kind === 'response' ? responseScores[period] : kind === 'payment' ? paymentScores[period] : riskScores[period]
+}
+
+function getSegmentStats(
+  stats: Record<
+    PeriodKey,
+    {
+      count: number
+      share: number
+      averageTicket: number
+      expectedLift: number
+    }
+  >,
+  period: PeriodFilter,
+) {
+  if (period !== 'all') return stats[period]
+
+  return {
+    count: sum(basePeriods.map((entry) => stats[entry].count)),
+    share: average(basePeriods.map((entry) => stats[entry].share)),
+    averageTicket: average(basePeriods.map((entry) => stats[entry].averageTicket)),
+    expectedLift: average(basePeriods.map((entry) => stats[entry].expectedLift)),
+  }
+}
+
+function getStrategyStats(
+  stats: Record<
+    PeriodKey,
+    {
+      cases: number
+      share: number
+      expectedResult: number
+      avgTime: string
+    }
+  >,
+  period: PeriodFilter,
+) {
+  if (period !== 'all') return stats[period]
+
+  return {
+    cases: sum(basePeriods.map((entry) => stats[entry].cases)),
+    share: average(basePeriods.map((entry) => stats[entry].share)),
+    expectedResult: average(basePeriods.map((entry) => stats[entry].expectedResult)),
+    avgTime: formatAverageDays(basePeriods.map((entry) => stats[entry].avgTime)),
+  }
+}
+
 function App() {
-  const [activePeriod, setActivePeriod] = useState<PeriodKey>('90d')
+  const [activePeriod, setActivePeriod] = useState<PeriodFilter>('90d')
   const [activePage, setActivePage] = useState<PageId>('overview')
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
@@ -67,7 +212,7 @@ function App() {
   }, [subscribedPages])
 
   const meta = pageMeta[activePage]
-  const snapshot = overviewByPeriod[activePeriod]
+  const snapshot = getOverviewSnapshot(activePeriod)
   const activeSectionLabel = navigation.find((group) => group.id === meta.section)?.label ?? 'Dashboard'
   const isSubscribed = Boolean(subscribedPages[activePage])
 
@@ -91,7 +236,7 @@ function App() {
 
   const handleChangePeriod = (value: string) => {
     startTransition(() => {
-      setActivePeriod(value as PeriodKey)
+      setActivePeriod(value as PeriodFilter)
     })
   }
 
@@ -103,7 +248,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen px-5 py-5 text-[#16183d] antialiased lg:px-6">
+    <div className="min-h-screen px-4 py-5 text-[#16183d] antialiased sm:px-5 lg:px-6 xl:px-7">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="grid-halo" />
         <div className="absolute left-[-8%] top-[8%] h-[28rem] w-[28rem] rounded-full bg-[#4431A0]/10 blur-[120px]" />
@@ -111,7 +256,7 @@ function App() {
         <div className="absolute bottom-[-12%] left-[30%] h-[18rem] w-[18rem] rounded-full bg-[#d8d2ff]/35 blur-[100px]" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[1528px] items-start gap-9">
+      <div className="relative mx-auto flex w-full max-w-[1488px] items-start justify-center gap-4 xl:gap-5">
         <Sidebar
           navigation={navigation}
           activePage={activePage}
@@ -162,13 +307,16 @@ function App() {
                 </button>
               </div>
 
-              <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+              <div className="-mt-1 flex flex-col gap-3">
                 <div className="font-inter flex flex-wrap items-center gap-2 text-sm font-medium text-[#8087aa]">
                   <span className="rounded-full border border-[rgba(27,45,97,0.11)] bg-white px-3 py-1.5">
                     Operação nacional
                   </span>
                   <span className="rounded-full border border-[rgba(27,45,97,0.11)] bg-white px-3 py-1.5">
-                    Carteira analisada: {formatInteger(snapshot.kpis.analyzedByAi)}
+                    Carteira analisada:{' '}
+                    <span className="font-bold text-[#5b48d4]">
+                      {formatInteger(snapshot.kpis.analyzedByAi)}
+                    </span>
                   </span>
                   <span className="rounded-full border border-[rgba(27,45,97,0.11)] bg-white px-3 py-1.5">
                     Próxima ação guiada por score e cluster
@@ -179,7 +327,7 @@ function App() {
                   items={periodOptions}
                   active={activePeriod}
                   onChange={handleChangePeriod}
-                  className="self-end xl:ml-auto xl:mr-2"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -194,8 +342,8 @@ function App() {
   )
 }
 
-function renderPage(activePage: PageId, activePeriod: PeriodKey) {
-  const snapshot = overviewByPeriod[activePeriod]
+function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
+  const snapshot = getOverviewSnapshot(activePeriod)
 
   if (activePage === 'overview') {
     return <OverviewPage activePeriod={activePeriod} />
@@ -399,13 +547,14 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
     activePage === 'resistant'
   ) {
     const segment = segmentProfiles[activePage]
+    const segmentStats = getSegmentStats(segment.stats, activePeriod)
 
     return (
       <>
         <SpotlightCard
           accent={segment.accent}
           title="Cluster em foco"
-          headline={`${segment.label} | ${segment.stats[activePeriod].share}% da carteira`}
+          headline={`${segment.label} | ${segmentStats.share}% da carteira`}
           description={segment.summary}
           tags={segment.signals}
         />
@@ -413,25 +562,25 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
         <div className="grid gap-4 xl:grid-cols-4">
           <MetricCard
             label="Clientes no cluster"
-            value={formatInteger(segment.stats[activePeriod].count)}
+            value={formatInteger(segmentStats.count)}
             detail="Casos ativos nesta janela"
             sparkline={segment.distribution.map((item) => item.value)}
           />
           <MetricCard
             label="Participação"
-            value={formatPercent(segment.stats[activePeriod].share, 0)}
+            value={formatPercent(segmentStats.share, 0)}
             detail="Peso sobre a carteira em cobrança"
             tone="neutral"
           />
           <MetricCard
             label="Ticket médio"
-            value={formatCurrency(segment.stats[activePeriod].averageTicket)}
+            value={formatCurrency(segmentStats.averageTicket)}
             detail="Valor médio para esse perfil"
             tone="neutral"
           />
           <MetricCard
             label="Lift esperado"
-            value={formatPercent(segment.stats[activePeriod].expectedLift, 0)}
+            value={formatPercent(segmentStats.expectedLift, 0)}
             detail="Ganho ao aplicar abordagem ideal"
             tone="deep"
           />
@@ -482,7 +631,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
                       {profile.label.split(' ')[0]}
                     </span>
                     <span className="font-['Manrope'] text-xl font-extrabold tracking-[-0.04em] text-[#17183f]">
-                      {formatPercent(profile.stats[activePeriod].share, 0)}
+                      {formatPercent(getSegmentStats(profile.stats, activePeriod).share, 0)}
                     </span>
                   </div>
                   <p className="font-semibold text-[#17183f]">{profile.label}</p>
@@ -497,13 +646,14 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
   }
 
   const strategy = strategyProfiles[activePage]
+  const strategyStats = getStrategyStats(strategy.stats, activePeriod)
 
   return (
     <>
       <SpotlightCard
         accent={strategy.accent}
         title="Central de decisão"
-        headline={`${strategy.label} | ${strategy.stats[activePeriod].share}% dos casos sugeridos`}
+        headline={`${strategy.label} | ${strategyStats.share}% dos casos sugeridos`}
         description={strategy.summary}
         tags={strategy.tags}
       />
@@ -511,25 +661,25 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
       <div className="grid gap-4 xl:grid-cols-4">
         <MetricCard
           label="Casos indicados"
-          value={formatInteger(strategy.stats[activePeriod].cases)}
+          value={formatInteger(strategyStats.cases)}
           detail="Clientes alinhados a essa estratégia"
           sparkline={strategy.cadence.map((point) => point.value)}
         />
         <MetricCard
           label="Participação"
-          value={formatPercent(strategy.stats[activePeriod].share, 0)}
+          value={formatPercent(strategyStats.share, 0)}
           detail="Peso no plano recomendado"
           tone="neutral"
         />
         <MetricCard
           label="Resultado esperado"
-          value={formatPercent(strategy.stats[activePeriod].expectedResult, 0)}
+          value={formatPercent(strategyStats.expectedResult, 0)}
           detail="Conversão simulada pela IA"
           tone="neutral"
         />
         <MetricCard
           label="Tempo médio"
-          value={strategy.stats[activePeriod].avgTime}
+          value={strategyStats.avgTime}
           detail="Janela até avanço real"
           tone="deep"
         />
@@ -579,16 +729,16 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#848aaa]">Resultado</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#848aaa]">Resultado:</p>
                     <p className="font-['Manrope'] text-2xl font-extrabold tracking-[-0.04em] text-[#17183f]">
-                      {formatPercent(profile.stats[activePeriod].expectedResult, 0)}
+                      {formatPercent(getStrategyStats(profile.stats, activePeriod).expectedResult, 0)}
                     </p>
                   </div>
                   <span
                     className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
                     style={{ backgroundColor: `${profile.accent}14`, color: profile.accent }}
                   >
-                    {formatInteger(profile.stats[activePeriod].cases)} casos
+                    {formatInteger(getStrategyStats(profile.stats, activePeriod).cases)} casos
                   </span>
                 </div>
               </div>
@@ -600,8 +750,8 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
   )
 }
 
-function OverviewPage({ activePeriod }: { activePeriod: PeriodKey }) {
-  const snapshot = overviewByPeriod[activePeriod]
+function OverviewPage({ activePeriod }: { activePeriod: PeriodFilter }) {
+  const snapshot = getOverviewSnapshot(activePeriod)
 
   return (
     <>
@@ -684,14 +834,9 @@ function ScorePage({
   activePeriod,
 }: {
   kind: 'response' | 'payment' | 'risk'
-  activePeriod: PeriodKey
+  activePeriod: PeriodFilter
 }) {
-  const score =
-    kind === 'response'
-      ? responseScores[activePeriod]
-      : kind === 'payment'
-        ? paymentScores[activePeriod]
-        : riskScores[activePeriod]
+  const score = getScoreSnapshot(kind, activePeriod)
   const headline =
     kind === 'response'
       ? 'Score médio de resposta'
@@ -716,10 +861,23 @@ function ScorePage({
         : 'Casos com resistência elevada'
 
   const secondaryValue = kind === 'risk' ? `${formatInteger(score.secondary)} casos` : `${score.secondary}%`
+  const scoreHighlights: { label: string; value: string; tone: 'up' | 'down' | 'neutral' }[] =
+    activePeriod === 'all'
+      ? [
+          { label: headline, value: primaryValue, tone: kind === 'risk' ? 'down' : 'up' },
+          { label: 'Leitura consolidada', value: '4 janelas', tone: 'neutral' },
+          { label: secondaryLabel, value: secondaryValue, tone: kind === 'risk' ? 'down' : 'neutral' },
+        ]
+      : kind === 'response'
+        ? responseScores[activePeriod].highlights
+        : kind === 'payment'
+          ? paymentScores[activePeriod].highlights
+          : riskScores[activePeriod].highlights
+  const trendSummaryValue = activePeriod === 'all' ? '30 a 360 dias' : scoreHighlights[1].value
 
   return (
     <>
-      <StatPillGrid items={score.highlights} />
+      <StatPillGrid items={scoreHighlights} />
 
       <div className="grid gap-4 xl:grid-cols-4">
         <MetricCard
@@ -730,7 +888,7 @@ function ScorePage({
         />
         <MetricCard
           label="Tendência da janela"
-          value={score.highlights[1].value}
+          value={trendSummaryValue}
           detail="Variação visual mockada por período"
           tone="neutral"
         />

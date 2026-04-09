@@ -1,6 +1,9 @@
+import { useState } from 'react'
+
 import {
   BrainCircuit,
   ChevronDown,
+  ChevronRight,
   LayoutDashboard,
   Menu,
   Network,
@@ -18,6 +21,8 @@ const iconMap = {
   segmentation: Network,
   strategies: WandSparkles,
 } satisfies Record<SectionId, typeof LayoutDashboard>
+
+const landingPageUrl = 'https://landingpage.praxusai.vercel.app/'
 
 function joinClassNames(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(' ')
@@ -46,6 +51,8 @@ export function Sidebar({
   onToggleSection: (section: SectionId) => void
   onSelectPage: (page: PageId, section: SectionId) => void
 }) {
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+
   return (
     <>
       <div
@@ -58,14 +65,16 @@ export function Sidebar({
 
       <aside
         className={joinClassNames(
-          'glass-panel gradient-stroke fixed inset-y-5 left-5 z-40 flex rounded-[32px] p-4 transition-all duration-300 lg:inset-y-auto lg:left-auto lg:sticky lg:top-0 lg:h-[calc(100vh-2.5rem)]',
+          'glass-panel gradient-stroke fixed inset-y-5 left-4 z-40 flex rounded-[32px] transition-all duration-300 sm:left-5 lg:inset-y-auto lg:left-auto lg:sticky lg:top-0 lg:h-[calc(100vh-2.5rem)]',
           mobileOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] lg:translate-x-0',
-          collapsed ? 'w-[108px]' : 'w-[340px]',
+          collapsed
+            ? 'w-[min(320px,calc(100vw-2rem))] p-3 sm:w-[min(320px,calc(100vw-2.5rem))] lg:w-[88px]'
+            : 'w-[min(320px,calc(100vw-2rem))] p-4 sm:w-[min(320px,calc(100vw-2.5rem))] lg:w-[312px]',
         )}
       >
-        <div className="flex min-h-0 w-full flex-col gap-4">
+        <div className="flex min-h-0 w-full flex-col gap-3">
           <div className={joinClassNames('flex items-center', collapsed ? 'justify-center' : 'justify-between')}>
-            <div className={joinClassNames('flex items-center gap-3', collapsed ? 'hidden' : undefined)}>
+            <div className={joinClassNames('flex items-center gap-1', collapsed ? 'hidden' : undefined)}>
               <img src="/praxus-logo-mark.png" alt="Logo da PraxUs AI" className="h-10 w-10 object-contain" />
               <div className="leading-none">
                 <div className="font-display text-[1.75rem] font-medium tracking-[-0.05em] text-[#182042]">
@@ -77,7 +86,10 @@ export function Sidebar({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={onToggleCollapse}
+                onClick={() => {
+                  setProfileMenuOpen(false)
+                  onToggleCollapse()
+                }}
                 className="hidden h-10 w-10 items-center justify-center rounded-2xl border border-[rgba(27,45,97,0.11)] bg-white/80 text-[#5a6483] transition hover:border-[#cfc7ff] hover:text-[#4431a0] lg:inline-flex"
                 aria-label={collapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
                 title={collapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
@@ -96,8 +108,8 @@ export function Sidebar({
             </div>
           </div>
 
-          <nav className="min-h-0 flex-1 overflow-y-auto pr-1 pb-6">
-            <div className="space-y-3 pb-5">
+          <nav className={joinClassNames('min-h-0 flex-1 overflow-y-auto pb-6', collapsed ? 'pr-0' : 'pr-1')}>
+            <div className={joinClassNames('space-y-3 pb-5', collapsed ? '' : 'px-1')}>
               {navigation.map((group) => {
                 const Icon = iconMap[group.id]
                 const expanded = expandedSections[group.id]
@@ -110,7 +122,7 @@ export function Sidebar({
                       type="button"
                       onClick={() => onExpandFromCollapsed(group.id)}
                       className={joinClassNames(
-                        'flex w-full items-center justify-center rounded-[24px] border p-4 transition',
+                        'flex w-full items-center justify-center rounded-[20px] border p-3 transition',
                         activeWithin
                           ? 'border-[#cfc5ff] bg-[#f5f1ff] text-[#4431a0]'
                           : 'border-[rgba(27,45,97,0.11)] bg-white/78 text-[#6a7394] hover:border-[#d7cffd] hover:bg-[#f8f5ff] hover:text-[#4431a0]',
@@ -170,21 +182,21 @@ export function Sidebar({
                     >
                       <div className="min-h-0 overflow-hidden">
                         <div className="space-y-1 px-2 pb-2">
-                      {group.pages.map((page) => {
-                        const isActive = page.id === activePage
+                          {group.pages.map((page) => {
+                            const isActive = page.id === activePage
 
-                        return (
-                          <button
+                            return (
+                              <button
                                 key={page.id}
                                 type="button"
                                 onClick={() => onSelectPage(page.id, group.id)}
-                              className={joinClassNames(
-                                'font-inter flex w-full items-center rounded-2xl px-4 py-3 text-sm font-medium transition',
-                                isActive
+                                className={joinClassNames(
+                                  'font-inter flex w-full items-center rounded-2xl px-4 py-3 text-sm font-medium transition',
+                                  isActive
                                     ? 'bg-[#4431a0] text-white'
                                     : 'text-[#5a6483] hover:bg-[#f5f7fe] hover:text-[#182042]',
-                              )}
-                            >
+                                )}
+                              >
                                 <span className="mr-3 h-2 w-2 rounded-full bg-current opacity-70" />
                                 <span className="truncate">{page.label}</span>
                               </button>
@@ -198,6 +210,89 @@ export function Sidebar({
               })}
             </div>
           </nav>
+
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => {
+                setProfileMenuOpen(false)
+                onToggleCollapse()
+              }}
+              className="mx-auto mt-auto flex h-12 w-12 items-center justify-center rounded-[20px] bg-[linear-gradient(135deg,#4431A0,#7D6CF1)] text-sm font-bold text-white shadow-[0_12px_24px_rgba(68,49,160,0.22)] transition hover:scale-[1.02] hover:shadow-[0_14px_30px_rgba(68,49,160,0.28)]"
+              aria-label="Expandir barra lateral pelo perfil admin"
+              title="Expandir barra lateral"
+            >
+              A
+            </button>
+          ) : (
+            <div className="px-1 pt-1">
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((current) => !current)}
+                className="section-shell flex w-full items-center gap-3 rounded-[24px] px-3 py-3 text-left transition hover:border-[rgba(68,49,160,0.18)] hover:bg-white/92"
+                aria-expanded={profileMenuOpen}
+                aria-label="Abrir opções da conta admin"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#4431A0,#7D6CF1)] text-sm font-bold text-white shadow-[0_10px_24px_rgba(68,49,160,0.22)]">
+                  A
+                </div>
+
+                <div className="min-w-0 flex-1 leading-[1.05]">
+                  <p className="truncate font-display text-[1rem] font-semibold tracking-[-0.03em] text-[#182042]">
+                    Admin
+                  </p>
+                  <div className="mt-px flex items-center gap-1.5 text-xs font-medium text-[#7d86a6]">
+                    <span className="h-2 w-2 rounded-full bg-[#54c081]" />
+                    <span className="truncate">Conta business</span>
+                  </div>
+                </div>
+
+                <ChevronRight
+                  className={joinClassNames(
+                    'h-4 w-4 shrink-0 text-[#8a90af] transition duration-200',
+                    profileMenuOpen ? 'rotate-90' : undefined,
+                  )}
+                />
+              </button>
+
+              <div
+                className={joinClassNames(
+                  'grid overflow-hidden transition-all duration-300',
+                  profileMenuOpen ? 'grid-rows-[1fr] pt-2' : 'grid-rows-[0fr]',
+                )}
+              >
+                <div className="min-h-0 overflow-hidden">
+                  <div className="rounded-[22px] border border-[rgba(27,45,97,0.11)] bg-white/72 p-2 shadow-[0_12px_24px_rgba(17,29,71,0.04)]">
+                    <button
+                      type="button"
+                      disabled={!landingPageUrl}
+                      onClick={() => {
+                        if (landingPageUrl) {
+                          window.open(landingPageUrl, '_blank', 'noopener,noreferrer')
+                        }
+                      }}
+                      className={joinClassNames(
+                        'flex w-full items-center justify-between rounded-2xl px-3 py-3 text-sm font-medium transition',
+                        landingPageUrl
+                          ? 'hover:bg-[#f5f7fe]'
+                          : 'cursor-not-allowed text-[#9aa0bd]',
+                      )}
+                    >
+                      <span className={joinClassNames(landingPageUrl ? 'landing-link-glow' : undefined)}>
+                        Ir para a landing page
+                      </span>
+                      <ChevronRight
+                        className={joinClassNames(
+                          'h-4 w-4 transition',
+                          landingPageUrl ? 'text-[#6c60d8]' : 'text-current',
+                        )}
+                      />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </aside>
     </>

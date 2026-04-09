@@ -111,11 +111,12 @@ export interface StrategyProfile {
   cadence: TrendPoint[]
 }
 
-export const periodOptions: { id: PeriodKey; label: string }[] = [
+export const periodOptions: { id: PeriodKey | 'all'; label: string }[] = [
   { id: '30d', label: '30 dias' },
   { id: '90d', label: '90 dias' },
   { id: '180d', label: '180 dias' },
   { id: '360d', label: '360 dias' },
+  { id: 'all', label: 'Todo o período' },
 ]
 
 export const navigation: NavigationGroup[] = [
@@ -123,7 +124,7 @@ export const navigation: NavigationGroup[] = [
     id: 'dashboard',
     label: 'Dashboard geral',
     pages: [
-      { id: 'overview', label: 'Vis�o geral' },
+      { id: 'overview', label: 'Visão geral' },
       { id: 'demographics', label: 'Demografia' },
       { id: 'channels', label: 'Canais' },
     ],
@@ -139,21 +140,21 @@ export const navigation: NavigationGroup[] = [
   },
   {
     id: 'segmentation',
-    label: 'Segmenta��o',
+    label: 'Segmentação',
     pages: [
       { id: 'objectives', label: 'Objetivos' },
       { id: 'explanatory', label: 'Explicativos' },
-      { id: 'negotiable', label: 'Negoci�veis' },
+      { id: 'negotiable', label: 'Negociáveis' },
       { id: 'resistant', label: 'Resistentes' },
     ],
   },
   {
     id: 'strategies',
-    label: 'Estrat�gias',
+    label: 'Estratégias',
     pages: [
       { id: 'direct', label: 'Direta' },
       { id: 'explanatoryStrategy', label: 'Explicativa' },
-      { id: 'negotiation', label: 'Negocia��o' },
+      { id: 'negotiation', label: 'Negociação' },
       { id: 'firm', label: 'Firme' },
     ],
   },
@@ -162,101 +163,101 @@ export const navigation: NavigationGroup[] = [
 export const pageMeta: Record<PageId, PageMeta> = {
   overview: {
     section: 'dashboard',
-    title: 'Vis�o geral da carteira',
+    title: 'Visão geral da carteira',
     eyebrow: 'Carteira viva',
     description:
-      'Panorama executivo da inadimpl�ncia, canais de contato e leitura demogr�fica com IA aplicada � jornada de cobran�a.',
+      'Panorama executivo da inadimplência, canais de contato e leitura demográfica com IA aplicada à jornada de cobrança.',
   },
   demographics: {
     section: 'dashboard',
-    title: 'Recortes demogr�ficos',
+    title: 'Recortes demográficos',
     eyebrow: 'Leitura de perfil',
     description:
-      'Faixas et�rias, g�nero e padr�es de atraso combinados para revelar os grupos com maior chance de resposta.',
+      'Faixas etárias, gênero e padrões de atraso combinados para revelar os grupos com maior chance de resposta.',
   },
   channels: {
     section: 'dashboard',
-    title: 'Orquestra��o de canais',
+    title: 'Orquestração de canais',
     eyebrow: 'Canais ativos',
     description:
-      'Comparativo entre WhatsApp, SMS, e-mail e voz com sinais de abertura, resposta e convers�o por janela de contato.',
+      'Comparativo entre WhatsApp, SMS, e-mail e voz com sinais de abertura, resposta e conversão por janela de contato.',
   },
   response: {
     section: 'scores',
     title: 'Score de resposta',
-    eyebrow: 'Propens�o de contato',
+    eyebrow: 'Propensão de contato',
     description:
-      'Mostra quais perfis tendem a abrir, responder e manter di�logo com a r�gua adaptativa.',
+      'Mostra quais perfis tendem a abrir, responder e manter diálogo com a régua adaptativa.',
   },
   payment: {
     section: 'scores',
     title: 'Score de pagamento',
-    eyebrow: 'Propens�o de liquida��o',
+    eyebrow: 'Propensão de liquidação',
     description:
-      'Consolida inten��o de pagamento, velocidade esperada e elasticidade a descontos por perfil.',
+      'Consolida intenção de pagamento, velocidade esperada e elasticidade a descontos por perfil.',
   },
   risk: {
     section: 'scores',
     title: 'Score de risco',
     eyebrow: 'Risco operacional',
     description:
-      'Sinaliza clientes com alta resist�ncia, risco de churn e deteriora��o acelerada da carteira.',
+      'Sinaliza clientes com alta resistência, risco de churn e deterioração acelerada da carteira.',
   },
   objectives: {
     section: 'segmentation',
     title: 'Objetivos e resolutivos',
     eyebrow: 'Cluster comportamental',
     description:
-      'Clientes que entendem r�pido, valorizam objetividade e tendem a resolver o d�bito sem grande fric��o.',
+      'Clientes que entendem rápido, valorizam objetividade e tendem a resolver o débito sem grande fricção.',
   },
   explanatory: {
     section: 'segmentation',
-    title: 'Precisam de explica��o',
+    title: 'Precisam de explicação',
     eyebrow: 'Cluster comportamental',
     description:
-      'Perfis que reagem melhor quando recebem contexto, decomposi��o da d�vida e clareza sobre consequ�ncias.',
+      'Perfis que reagem melhor quando recebem contexto, decomposição da dívida e clareza sobre consequências.',
   },
   negotiable: {
     section: 'segmentation',
-    title: 'Negoci�veis',
+    title: 'Negociáveis',
     eyebrow: 'Cluster comportamental',
     description:
-      'Grupo sens�vel a parcelamento, prazo e flexibilidade, com alto ganho quando a abordagem � calibrada.',
+      'Grupo sensível a parcelamento, prazo e flexibilidade, com alto ganho quando a abordagem é calibrada.',
   },
   resistant: {
     section: 'segmentation',
     title: 'Resistentes',
     eyebrow: 'Cluster comportamental',
     description:
-      'Clientes com baixa resposta, maior atraso e necessidade de trilha mais firme ou pr�xima a��o diferente.',
+      'Clientes com baixa resposta, maior atraso e necessidade de trilha mais firme ou próxima ação diferente.',
   },
   direct: {
     section: 'strategies',
     title: 'Abordagem direta',
-    eyebrow: 'Estrat�gia recomendada',
+    eyebrow: 'Estratégia recomendada',
     description:
-      'Mensagens curtas, claras e orientadas � a��o imediata para perfis com alto score de resposta e baixa fric��o.',
+      'Mensagens curtas, claras e orientadas à ação imediata para perfis com alto score de resposta e baixa fricção.',
   },
   explanatoryStrategy: {
     section: 'strategies',
     title: 'Abordagem explicativa',
-    eyebrow: 'Estrat�gia recomendada',
+    eyebrow: 'Estratégia recomendada',
     description:
-      'R�gua com contexto, detalhamento e refor�o de confian�a para reduzir obje��es e ampliar ades�o.',
+      'Régua com contexto, detalhamento e reforço de confiança para reduzir objeções e ampliar adesão.',
   },
   negotiation: {
     section: 'strategies',
-    title: 'Negocia��o assistida',
-    eyebrow: 'Estrat�gia recomendada',
+    title: 'Negociação assistida',
+    eyebrow: 'Estratégia recomendada',
     description:
-      'Combina simula��o de parcelas, ancoragem de acordo e timing ideal para destravar clientes negoci�veis.',
+      'Combina simulação de parcelas, ancoragem de acordo e timing ideal para destravar clientes negociáveis.',
   },
   firm: {
     section: 'strategies',
     title: 'Abordagem firme',
-    eyebrow: 'Estrat�gia recomendada',
+    eyebrow: 'Estratégia recomendada',
     description:
-      'Cad�ncia mais incisiva, mudan�a de canal e escalonamento operacional para casos de maior resist�ncia.',
+      'Cadência mais incisiva, mudança de canal e escalonamento operacional para casos de maior resistência.',
   },
 }
 
@@ -288,7 +289,7 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     gender: [
       { label: 'Masculino', value: 49, color: '#4431A0' },
       { label: 'Feminino', value: 46, color: '#8B7CF8' },
-      { label: 'Outro / n�o informado', value: 5, color: '#D8D3FF' },
+      { label: 'Outro / não informado', value: 5, color: '#D8D3FF' },
     ],
     ages: [
       { label: '18-24', value: 8, color: '#E7E2FF' },
@@ -298,13 +299,13 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
       { label: '55+', value: 12, color: '#4431A0' },
     ],
     highlights: [
-      '84% da carteira ativa j� passou por leitura comportamental.',
-      'WhatsApp converte 1,8x mais r�pido que e-mail nos atrasos de at� 15 dias.',
+      '84% da carteira ativa já passou por leitura comportamental.',
+      'WhatsApp converte 1,8x mais rápido que e-mail nos atrasos de até 15 dias.',
       'Faixa 35-44 concentra o maior saldo em aberto e a melhor resposta a mensagens objetivas.',
     ],
     alerts: [
-      '317 clientes migraram de atraso curto para risco elevado nos �ltimos 10 dias.',
-      'Perfis resistentes cresceram 1,2 p.p. na �ltima semana da janela.',
+      '317 clientes migraram de atraso curto para risco elevado nos últimos 10 dias.',
+      'Perfis resistentes cresceram 1,2 p.p. na última semana da janela.',
     ],
   },
   '90d': {
@@ -328,13 +329,13 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     channels: [
       { label: 'WhatsApp', value: 44, color: '#4431A0', note: 'Sustenta volume e velocidade' },
       { label: 'E-mail', value: 21, color: '#6B5AE0', note: 'Importante em explicativos' },
-      { label: 'SMS', value: 18, color: '#9186F5', note: 'Refor�o de urg�ncia' },
+      { label: 'SMS', value: 18, color: '#9186F5', note: 'Reforço de urgência' },
       { label: 'Voz', value: 17, color: '#D9D4FF', note: 'Escalonamento final' },
     ],
     gender: [
       { label: 'Masculino', value: 48, color: '#4431A0' },
       { label: 'Feminino', value: 47, color: '#8B7CF8' },
-      { label: 'Outro / n�o informado', value: 5, color: '#D8D3FF' },
+      { label: 'Outro / não informado', value: 5, color: '#D8D3FF' },
     ],
     ages: [
       { label: '18-24', value: 9, color: '#E7E2FF' },
@@ -344,13 +345,13 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
       { label: '55+', value: 13, color: '#4431A0' },
     ],
     highlights: [
-      'IA cobriu 96,7% da carteira eleg�vel com classifica��o e pr�xima melhor a��o.',
-      'Clientes com atraso entre 16 e 30 dias tiveram maior ganho com cad�ncia explicativa.',
-      'A combina��o WhatsApp + SMS recuperou 22% mais que canal �nico nessa janela.',
+      'IA cobriu 96,7% da carteira elegível com classificação e próxima melhor ação.',
+      'Clientes com atraso entre 16 e 30 dias tiveram maior ganho com cadência explicativa.',
+      'A combinação WhatsApp + SMS recuperou 22% mais que canal único nessa janela.',
     ],
     alerts: [
-      'Alta concentra��o de ticket elevado na faixa 45-54 exige ritmo de contato mais fino.',
-      'Cresceu a sensibilidade a parcelamento em perfis negoci�veis de ticket m�dio.',
+      'Alta concentração de ticket elevado na faixa 45-54 exige ritmo de contato mais fino.',
+      'Cresceu a sensibilidade a parcelamento em perfis negociáveis de ticket médio.',
     ],
   },
   '180d': {
@@ -373,14 +374,14 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     ],
     channels: [
       { label: 'WhatsApp', value: 42, color: '#4431A0', note: 'Continua dominante' },
-      { label: 'E-mail', value: 23, color: '#6B5AE0', note: 'Ganha for�a em jornadas longas' },
-      { label: 'SMS', value: 17, color: '#9186F5', note: 'Refor�o de urg�ncia e lembran�a' },
-      { label: 'Voz', value: 18, color: '#D9D4FF', note: 'Escalonamento para resist�ncia' },
+      { label: 'E-mail', value: 23, color: '#6B5AE0', note: 'Ganha força em jornadas longas' },
+      { label: 'SMS', value: 17, color: '#9186F5', note: 'Reforço de urgência e lembrança' },
+      { label: 'Voz', value: 18, color: '#D9D4FF', note: 'Escalonamento para resistência' },
     ],
     gender: [
       { label: 'Masculino', value: 47, color: '#4431A0' },
       { label: 'Feminino', value: 47, color: '#8B7CF8' },
-      { label: 'Outro / n�o informado', value: 6, color: '#D8D3FF' },
+      { label: 'Outro / não informado', value: 6, color: '#D8D3FF' },
     ],
     ages: [
       { label: '18-24', value: 10, color: '#E7E2FF' },
@@ -390,13 +391,13 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
       { label: '55+', value: 14, color: '#4431A0' },
     ],
     highlights: [
-      'A r�gua adaptativa preservou estabilidade mesmo com expans�o de 34% do saldo em aberto.',
-      'Ticket alto se concentra em jornadas longas com necessidade de negocia��o assistida.',
-      'Clusters explicativos e resistentes somam mais da metade do valor total em cobran�a.',
+      'A régua adaptativa preservou estabilidade mesmo com expansão de 34% do saldo em aberto.',
+      'Ticket alto se concentra em jornadas longas com necessidade de negociação assistida.',
+      'Clusters explicativos e resistentes somam mais da metade do valor total em cobrança.',
     ],
     alerts: [
-      'Resist�ncia elevada cresce de forma consistente ap�s 45 dias de atraso.',
-      'Voz e e-mail passaram a ser mais relevantes nas recupera��es acima de R$ 8 mil.',
+      'Resistência elevada cresce de forma consistente após 45 dias de atraso.',
+      'Voz e e-mail passaram a ser mais relevantes nas recuperações acima de R$ 8 mil.',
     ],
   },
   '360d': {
@@ -465,14 +466,14 @@ export const responseScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: '81-100', value: 35, color: '#4431A0' },
     ],
     insights: [
-      'Resposta acima de 80 concentra clientes com atraso at� 14 dias e ticket m�dio de R$ 1,9 mil.',
+      'Resposta acima de 80 concentra clientes com atraso até 14 dias e ticket médio de R$ 1,9 mil.',
       'Mensagens enviadas entre 9h e 11h elevaram o score em 6 pontos para o cluster objetivo.',
-      'Quando a IA muda o canal no terceiro toque, a recupera��o sobe sem pressionar a resist�ncia.',
+      'Quando a IA muda o canal no terceiro toque, a recuperação sobe sem pressionar a resistência.',
     ],
     highlights: [
-      { label: 'Resposta m�dia', value: '81/100', tone: 'up' },
-      { label: 'Tend�ncia', value: '+4,8 pts', tone: 'up' },
-      { label: 'Resist�ncia latente', value: '63/100', tone: 'neutral' },
+      { label: 'Resposta média', value: '81/100', tone: 'up' },
+      { label: 'Tendência', value: '+4,8 pts', tone: 'up' },
+      { label: 'Resistência latente', value: '63/100', tone: 'neutral' },
     ],
   },
   '90d': {
@@ -492,14 +493,14 @@ export const responseScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: '81-100', value: 25, color: '#4431A0' },
     ],
     insights: [
-      'O score segue forte, mas cai em jornadas acima de 30 dias sem refor�o explicativo.',
-      'A combina��o de assunto claro e CTA reduz tempo de resposta em carteiras B2B.',
-      'Perfis 45+ reagem melhor a mensagens com menos urg�ncia e mais previsibilidade.',
+      'O score segue forte, mas cai em jornadas acima de 30 dias sem reforço explicativo.',
+      'A combinação de assunto claro e CTA reduz tempo de resposta em carteiras B2B.',
+      'Perfis 45+ reagem melhor a mensagens com menos urgência e mais previsibilidade.',
     ],
     highlights: [
-      { label: 'Resposta m�dia', value: '78/100', tone: 'up' },
-      { label: 'Mudan�a trimestral', value: '+6,1 pts', tone: 'up' },
-      { label: 'Cluster cr�tico', value: '12%', tone: 'down' },
+      { label: 'Resposta média', value: '78/100', tone: 'up' },
+      { label: 'Mudança trimestral', value: '+6,1 pts', tone: 'up' },
+      { label: 'Cluster crítico', value: '12%', tone: 'down' },
     ],
   },
   '180d': {
@@ -519,12 +520,12 @@ export const responseScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: '81-100', value: 20, color: '#4431A0' },
     ],
     insights: [
-      'A resposta ainda melhora ao longo do semestre, mas o ganho marginal cai ap�s 45 dias.',
-      'Carteiras antigas exigem rotas de canal mais sofisticadas e menos repeti��o de abordagem.',
-      'Clientes resistentes puxam a dispers�o do score e pedem prioriza��o operacional.',
+      'A resposta ainda melhora ao longo do semestre, mas o ganho marginal cai após 45 dias.',
+      'Carteiras antigas exigem rotas de canal mais sofisticadas e menos repetição de abordagem.',
+      'Clientes resistentes puxam a dispersão do score e pedem priorização operacional.',
     ],
     highlights: [
-      { label: 'Resposta m�dia', value: '74/100', tone: 'neutral' },
+      { label: 'Resposta média', value: '74/100', tone: 'neutral' },
       { label: 'Ganho semestral', value: '+5,3 pts', tone: 'up' },
       { label: 'Baixa resposta', value: '27%', tone: 'down' },
     ],
@@ -570,19 +571,19 @@ export const paymentScores: Record<PeriodKey, ScoreSnapshot> = {
     ],
     distribution: [
       { label: 'Baixa', value: 15, color: '#E7E2FF' },
-      { label: 'M�dia', value: 34, color: '#C7BCFF' },
+      { label: 'Média', value: 34, color: '#C7BCFF' },
       { label: 'Boa', value: 29, color: '#9186F5' },
       { label: 'Alta', value: 22, color: '#4431A0' },
     ],
     insights: [
-      'Pagamento acelera quando h� proposta de parcelamento j� no segundo toque para clientes negoci�veis.',
-      'O ticket entre R$ 1 mil e R$ 3 mil apresenta a melhor rela��o entre resposta e liquida��o.',
-      'A diferen�a entre score de resposta e score de pagamento mostra espa�o para uma r�gua menos gen�rica.',
+      'Pagamento acelera quando há proposta de parcelamento já no segundo toque para clientes negociáveis.',
+      'O ticket entre R$ 1 mil e R$ 3 mil apresenta a melhor relação entre resposta e liquidação.',
+      'A diferença entre score de resposta e score de pagamento mostra espaço para uma régua menos genérica.',
     ],
     highlights: [
-      { label: 'Score m�dio', value: '74/100', tone: 'up' },
+      { label: 'Score médio', value: '74/100', tone: 'up' },
       { label: 'Elasticidade a acordo', value: '38%', tone: 'neutral' },
-      { label: 'Liquida��o em 7 dias', value: '26%', tone: 'up' },
+      { label: 'Liquidação em 7 dias', value: '26%', tone: 'up' },
     ],
   },
   '90d': {
@@ -596,17 +597,17 @@ export const paymentScores: Record<PeriodKey, ScoreSnapshot> = {
     ],
     distribution: [
       { label: 'Baixa', value: 18, color: '#E7E2FF' },
-      { label: 'M�dia', value: 36, color: '#C7BCFF' },
+      { label: 'Média', value: 36, color: '#C7BCFF' },
       { label: 'Boa', value: 27, color: '#9186F5' },
       { label: 'Alta', value: 19, color: '#4431A0' },
     ],
     insights: [
-      'Perfis explicativos melhoram o score quando o valor � decomposto e os pr�ximos passos ficam claros.',
-      'A janela de maior fechamento est� entre o terceiro e o quinto contato com CTA expl�cito.',
-      'Negocia��o assistida supera desconto linear em t�quetes mais altos.',
+      'Perfis explicativos melhoram o score quando o valor é decomposto e os próximos passos ficam claros.',
+      'A janela de maior fechamento está entre o terceiro e o quinto contato com CTA explícito.',
+      'Negociação assistida supera desconto linear em tíquetes mais altos.',
     ],
     highlights: [
-      { label: 'Score m�dio', value: '71/100', tone: 'up' },
+      { label: 'Score médio', value: '71/100', tone: 'up' },
       { label: 'Potencial de acordo', value: '41%', tone: 'up' },
       { label: 'Pagamento sem contato humano', value: '32%', tone: 'neutral' },
     ],
@@ -622,19 +623,19 @@ export const paymentScores: Record<PeriodKey, ScoreSnapshot> = {
     ],
     distribution: [
       { label: 'Baixa', value: 21, color: '#E7E2FF' },
-      { label: 'M�dia', value: 38, color: '#C7BCFF' },
+      { label: 'Média', value: 38, color: '#C7BCFF' },
       { label: 'Boa', value: 24, color: '#9186F5' },
       { label: 'Alta', value: 17, color: '#4431A0' },
     ],
     insights: [
       'Carteiras antigas dependem mais de acordo estruturado do que de lembrete simples.',
-      'O gap entre inten��o e liquida��o cresce quando a jornada fica sem pr�xima a��o expl�cita.',
-      'Casos acima de R$ 8 mil pedem mix entre explica��o, prova de confian�a e oferta modulada.',
+      'O gap entre intenção e liquidação cresce quando a jornada fica sem próxima ação explícita.',
+      'Casos acima de R$ 8 mil pedem mix entre explicação, prova de confiança e oferta modulada.',
     ],
     highlights: [
-      { label: 'Score m�dio', value: '68/100', tone: 'neutral' },
-      { label: 'Potencial negoci�vel', value: '46%', tone: 'up' },
-      { label: 'Alta inadimpl�ncia', value: '18%', tone: 'down' },
+      { label: 'Score médio', value: '68/100', tone: 'neutral' },
+      { label: 'Potencial negociável', value: '46%', tone: 'up' },
+      { label: 'Alta inadimplência', value: '18%', tone: 'down' },
     ],
   },
   '360d': {
@@ -679,17 +680,17 @@ export const riskScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: 'Baixo risco', value: 41, color: '#D9D4FF' },
       { label: 'Moderado', value: 31, color: '#A99CF9' },
       { label: 'Alto', value: 18, color: '#6B5AE0' },
-      { label: 'Cr�tico', value: 10, color: '#4431A0' },
+      { label: 'Crítico', value: 10, color: '#4431A0' },
     ],
     insights: [
-      '386 clientes est�o em alto risco e pedem mudan�a de cad�ncia ou canal imediatamente.',
-      'A resist�ncia elevada aparece em 512 casos com hist�rico de n�o resposta em canais digitais.',
-      'A combina��o atraso longo + ticket elevado representa o maior risco de degrada��o da carteira.',
+      '386 clientes estão em alto risco e pedem mudança de cadência ou canal imediatamente.',
+      'A resistência elevada aparece em 512 casos com histórico de não resposta em canais digitais.',
+      'A combinação atraso longo + ticket elevado representa o maior risco de degradação da carteira.',
     ],
     highlights: [
       { label: 'Alto risco', value: '386 clientes', tone: 'down' },
-      { label: 'Resist�ncia elevada', value: '512 casos', tone: 'down' },
-      { label: 'Casos recuper�veis', value: '68%', tone: 'up' },
+      { label: 'Resistência elevada', value: '512 casos', tone: 'down' },
+      { label: 'Casos recuperáveis', value: '68%', tone: 'up' },
     ],
   },
   '90d': {
@@ -705,17 +706,17 @@ export const riskScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: 'Baixo risco', value: 38, color: '#D9D4FF' },
       { label: 'Moderado', value: 32, color: '#A99CF9' },
       { label: 'Alto', value: 20, color: '#6B5AE0' },
-      { label: 'Cr�tico', value: 10, color: '#4431A0' },
+      { label: 'Crítico', value: 10, color: '#4431A0' },
     ],
     insights: [
-      'Perfis resistentes cresceram junto com o valor m�dio das d�vidas em atraso.',
-      'O risco sobe mais r�pido quando a r�gua repete o mesmo CTA em tr�s contatos seguidos.',
-      'Os casos cr�ticos respondem melhor ap�s troca de canal acompanhada de linguagem mais firme.',
+      'Perfis resistentes cresceram junto com o valor médio das dívidas em atraso.',
+      'O risco sobe mais rápido quando a régua repete o mesmo CTA em três contatos seguidos.',
+      'Os casos críticos respondem melhor após troca de canal acompanhada de linguagem mais firme.',
     ],
     highlights: [
       { label: 'Alto risco', value: '514 clientes', tone: 'down' },
-      { label: 'Resist�ncia elevada', value: '702 casos', tone: 'down' },
-      { label: 'Mudan�a de canal efetiva', value: '31%', tone: 'up' },
+      { label: 'Resistência elevada', value: '702 casos', tone: 'down' },
+      { label: 'Mudança de canal efetiva', value: '31%', tone: 'up' },
     ],
   },
   '180d': {
@@ -731,17 +732,17 @@ export const riskScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: 'Baixo risco', value: 34, color: '#D9D4FF' },
       { label: 'Moderado', value: 31, color: '#A99CF9' },
       { label: 'Alto', value: 23, color: '#6B5AE0' },
-      { label: 'Cr�tico', value: 12, color: '#4431A0' },
+      { label: 'Crítico', value: 12, color: '#4431A0' },
     ],
     insights: [
-      'O risco cr�tico j� concentra parcela relevante do valor total em aberto.',
-      'Casos antigos precisam de combina��o entre firmeza, prova de sa�da e prioriza��o comercial.',
-      'Quanto mais tardia a mudan�a de estrat�gia, maior a eros�o do potencial de recupera��o.',
+      'O risco crítico já concentra parcela relevante do valor total em aberto.',
+      'Casos antigos precisam de combinação entre firmeza, prova de saída e priorização comercial.',
+      'Quanto mais tardia a mudança de estratégia, maior a erosão do potencial de recuperação.',
     ],
     highlights: [
       { label: 'Alto risco', value: '688 clientes', tone: 'down' },
-      { label: 'Resist�ncia elevada', value: '986 casos', tone: 'down' },
-      { label: 'Janela de recupera��o', value: '19 dias', tone: 'neutral' },
+      { label: 'Resistência elevada', value: '986 casos', tone: 'down' },
+      { label: 'Janela de recuperação', value: '19 dias', tone: 'neutral' },
     ],
   },
   '360d': {
@@ -780,9 +781,9 @@ export const segmentProfiles: Record<
     id: 'objectives',
     label: 'Objetivos e resolutivos',
     accent: '#4431A0',
-    summary: 'Respondem com rapidez e resolvem quando a mensagem � curta, clara e pr�tica.',
-    typicalBehavior: 'Baixa fric��o, boa leitura de CTA e maior velocidade at� o pagamento.',
-    idealAction: 'Contato enxuto, link direto de pagamento e lembrete de consequ�ncia positiva.',
+    summary: 'Respondem com rapidez e resolvem quando a mensagem é curta, clara e prática.',
+    typicalBehavior: 'Baixa fricção, boa leitura de CTA e maior velocidade até o pagamento.',
+    idealAction: 'Contato enxuto, link direto de pagamento e lembrete de consequência positiva.',
     stats: {
       '30d': { count: 1360, share: 26, averageTicket: 1890, expectedLift: 18 },
       '90d': { count: 1712, share: 25, averageTicket: 2140, expectedLift: 17 },
@@ -791,18 +792,18 @@ export const segmentProfiles: Record<
     },
     distribution: [
       { label: 'Resposta alta', value: 82, color: '#4431A0' },
-      { label: 'Pagamento at� 7 dias', value: 44, color: '#8B7CF8' },
-      { label: 'Sens�vel a urg�ncia', value: 31, color: '#D8D3FF' },
+      { label: 'Pagamento até 7 dias', value: 44, color: '#8B7CF8' },
+      { label: 'Sensível a urgência', value: 31, color: '#D8D3FF' },
     ],
     signals: ['Preferem objetividade', 'Aceitam CTA imediato', 'Baixa necessidade de contexto'],
   },
   explanatory: {
     id: 'explanatory',
-    label: 'Precisam de explica��o',
+    label: 'Precisam de explicação',
     accent: '#5A47CF',
-    summary: 'Precisam entender o porqu�, o valor e o impacto para avan�ar com seguran�a.',
-    typicalBehavior: 'Leem mais, clicam em detalhes e respondem melhor quando h� transpar�ncia.',
-    idealAction: 'Mensagem com decomposi��o da d�vida, prazo, contexto e pr�ximo passo claro.',
+    summary: 'Precisam entender o porquê, o valor e o impacto para avançar com segurança.',
+    typicalBehavior: 'Leem mais, clicam em detalhes e respondem melhor quando há transparência.',
+    idealAction: 'Mensagem com decomposição da dívida, prazo, contexto e próximo passo claro.',
     stats: {
       '30d': { count: 1265, share: 24, averageTicket: 2240, expectedLift: 21 },
       '90d': { count: 1685, share: 25, averageTicket: 2480, expectedLift: 23 },
@@ -811,18 +812,18 @@ export const segmentProfiles: Record<
     },
     distribution: [
       { label: 'Engaja com contexto', value: 79, color: '#5A47CF' },
-      { label: 'Pagamento ap�s esclarecimento', value: 39, color: '#A99CF9' },
-      { label: 'Sens�vel a confian�a', value: 52, color: '#E4E0FF' },
+      { label: 'Pagamento após esclarecimento', value: 39, color: '#A99CF9' },
+      { label: 'Sensível a confiança', value: 52, color: '#E4E0FF' },
     ],
     signals: ['Pedem clareza', 'Precisam confiar', 'Respondem melhor a detalhamento'],
   },
   negotiable: {
     id: 'negotiable',
-    label: 'Negoci�veis',
+    label: 'Negociáveis',
     accent: '#7D6CF1',
-    summary: 'T�m inten��o de resolver, mas dependem de flexibilidade para converter.',
-    typicalBehavior: 'Questionam parcelas, vencimento e desconto; respondem bem a simula��es.',
-    idealAction: 'Oferecer acordo assistido com cen�rios simples e urg�ncia moderada.',
+    summary: 'Têm intenção de resolver, mas dependem de flexibilidade para converter.',
+    typicalBehavior: 'Questionam parcelas, vencimento e desconto; respondem bem a simulações.',
+    idealAction: 'Oferecer acordo assistido com cenários simples e urgência moderada.',
     stats: {
       '30d': { count: 1520, share: 29, averageTicket: 2670, expectedLift: 27 },
       '90d': { count: 1954, share: 29, averageTicket: 3010, expectedLift: 29 },
@@ -831,18 +832,18 @@ export const segmentProfiles: Record<
     },
     distribution: [
       { label: 'Abertura a parcelamento', value: 84, color: '#7D6CF1' },
-      { label: 'Fechamento com simula��o', value: 46, color: '#BEB5FF' },
-      { label: 'Sens�vel a desconto', value: 33, color: '#E5E1FF' },
+      { label: 'Fechamento com simulação', value: 46, color: '#BEB5FF' },
+      { label: 'Sensível a desconto', value: 33, color: '#E5E1FF' },
     ],
-    signals: ['Querem flexibilidade', 'Compararam op��es', 'Alta resposta a oferta assistida'],
+    signals: ['Querem flexibilidade', 'Compararam opções', 'Alta resposta à oferta assistida'],
   },
   resistant: {
     id: 'resistant',
     label: 'Resistentes',
     accent: '#1D255A',
-    summary: 'Exigem mudan�a de abordagem, canal ou escalonamento para evitar eros�o da carteira.',
-    typicalBehavior: 'Baixa resposta, maior atraso e pouca toler�ncia a mensagens repetitivas.',
-    idealAction: 'Cad�ncia mais firme com mudan�a de canal, refor�o de consequ�ncia e pr�xima a��o distinta.',
+    summary: 'Exigem mudança de abordagem, canal ou escalonamento para evitar erosão da carteira.',
+    typicalBehavior: 'Baixa resposta, maior atraso e pouca tolerância a mensagens repetitivas.',
+    idealAction: 'Cadência mais firme com mudança de canal, reforço de consequência e próxima ação distinta.',
     stats: {
       '30d': { count: 1095, share: 21, averageTicket: 3140, expectedLift: 14 },
       '90d': { count: 1459, share: 21, averageTicket: 3520, expectedLift: 15 },
@@ -850,11 +851,11 @@ export const segmentProfiles: Record<
       '360d': { count: 2241, share: 18, averageTicket: 4380, expectedLift: 17 },
     },
     distribution: [
-      { label: 'N�o resposta digital', value: 73, color: '#1D255A' },
-      { label: 'Mudan�a de canal necess�ria', value: 55, color: '#6D77C7' },
+      { label: 'Não resposta digital', value: 73, color: '#1D255A' },
+      { label: 'Mudança de canal necessária', value: 55, color: '#6D77C7' },
       { label: 'Escalonamento recomendado', value: 28, color: '#D8DDF9' },
     ],
-    signals: ['Reagem a mudan�a de canal', 'Toler�ncia baixa � repeti��o', 'Pedem pr�xima a��o diferente'],
+    signals: ['Reagem a mudança de canal', 'Tolerância baixa à repetição', 'Pedem próxima ação diferente'],
   },
 }
 
@@ -866,9 +867,9 @@ export const strategyProfiles: Record<
     id: 'direct',
     label: 'Abordagem direta',
     accent: '#4431A0',
-    summary: 'Curta, objetiva e com chamada para a��o imediata.',
-    tags: ['CTA �nico', 'Baixo atrito', 'Alta velocidade'],
-    outcomes: ['Melhor para atraso curto', 'Converte r�pido em WhatsApp', 'Baixa necessidade de contexto'],
+    summary: 'Curta, objetiva e com chamada para ação imediata.',
+    tags: ['CTA único', 'Baixo atrito', 'Alta velocidade'],
+    outcomes: ['Melhor para atraso curto', 'Converte rápido em WhatsApp', 'Baixa necessidade de contexto'],
     stats: {
       '30d': { cases: 1540, share: 29, expectedResult: 36, avgTime: '1,8 dia' },
       '90d': { cases: 1934, share: 28, expectedResult: 34, avgTime: '2,1 dias' },
@@ -886,9 +887,9 @@ export const strategyProfiles: Record<
     id: 'explanatoryStrategy',
     label: 'Abordagem explicativa',
     accent: '#5A47CF',
-    summary: 'Explica contexto, detalha valor e reduz inseguran�a antes do CTA.',
-    tags: ['Mais contexto', 'Constru��o de confian�a', 'Valor detalhado'],
-    outcomes: ['Reduz obje��o', 'Aumenta compreens�o', 'Funciona bem em e-mail e WhatsApp'],
+    summary: 'Explica contexto, detalha valor e reduz insegurança antes do CTA.',
+    tags: ['Mais contexto', 'Construção de confiança', 'Valor detalhado'],
+    outcomes: ['Reduz objeção', 'Aumenta compreensão', 'Funciona bem em e-mail e WhatsApp'],
     stats: {
       '30d': { cases: 1284, share: 24, expectedResult: 28, avgTime: '2,9 dias' },
       '90d': { cases: 1710, share: 25, expectedResult: 30, avgTime: '3,2 dias' },
@@ -898,17 +899,17 @@ export const strategyProfiles: Record<
     cadence: [
       { label: 'Contexto', value: 24 },
       { label: 'Detalhe', value: 33 },
-      { label: 'Refor�o', value: 27 },
+      { label: 'Reforço', value: 27 },
       { label: 'CTA', value: 16 },
     ],
   },
   negotiation: {
     id: 'negotiation',
-    label: 'Negocia��o assistida',
+    label: 'Negociação assistida',
     accent: '#7D6CF1',
     summary: 'Simula acordo, ancora parcelas e oferece o melhor formato para fechar.',
-    tags: ['Parcelamento', '�ncora de acordo', 'Simula��o assistida'],
-    outcomes: ['Maior ticket', 'Boa resposta em clientes flex�veis', 'Aumenta convers�o com timing certo'],
+    tags: ['Parcelamento', 'Âncora de acordo', 'Simulação assistida'],
+    outcomes: ['Maior ticket', 'Boa resposta em clientes flexíveis', 'Aumenta conversão com timing certo'],
     stats: {
       '30d': { cases: 980, share: 19, expectedResult: 33, avgTime: '3,4 dias' },
       '90d': { cases: 1312, share: 19, expectedResult: 35, avgTime: '3,8 dias' },
@@ -919,16 +920,16 @@ export const strategyProfiles: Record<
       { label: 'Proposta', value: 18 },
       { label: 'Ajuste', value: 29 },
       { label: 'Fechamento', value: 36 },
-      { label: 'Confirma��o', value: 17 },
+      { label: 'Confirmação', value: 17 },
     ],
   },
   firm: {
     id: 'firm',
     label: 'Abordagem firme',
     accent: '#1D255A',
-    summary: 'Cad�ncia mais incisiva para preservar recuperabilidade em casos resistentes.',
-    tags: ['Escalonamento', 'Troca de canal', 'Pr�xima a��o diferente'],
-    outcomes: ['Recupera casos dif�ceis', 'Evita repeti��o improdutiva', 'Sinaliza urg�ncia real'],
+    summary: 'Cadência mais incisiva para preservar recuperabilidade em casos resistentes.',
+    tags: ['Escalonamento', 'Troca de canal', 'Próxima ação diferente'],
+    outcomes: ['Recupera casos difíceis', 'Evita repetição improdutiva', 'Sinaliza urgência real'],
     stats: {
       '30d': { cases: 734, share: 14, expectedResult: 19, avgTime: '4,2 dias' },
       '90d': { cases: 1044, share: 15, expectedResult: 21, avgTime: '4,6 dias' },
@@ -937,11 +938,9 @@ export const strategyProfiles: Record<
     },
     cadence: [
       { label: 'Digital', value: 26 },
-      { label: 'Mudan�a de canal', value: 31 },
+      { label: 'Mudança de canal', value: 31 },
       { label: 'Escalonamento', value: 25 },
       { label: 'Reentrada', value: 18 },
     ],
   },
 }
-
-

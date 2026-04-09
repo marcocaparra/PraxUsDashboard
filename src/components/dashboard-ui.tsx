@@ -51,7 +51,7 @@ export function Surface({
   return (
     <section
       className={joinClassNames(
-        'rounded-[28px] border border-white/70 bg-white/88 p-5 shadow-[0_16px_36px_rgba(20,18,61,0.06)] backdrop-blur-xl',
+        'relative isolate rounded-[28px] border border-white/70 bg-white/88 p-5 shadow-[0_16px_36px_rgba(20,18,61,0.06)] backdrop-blur-xl',
         className,
       )}
     >
@@ -104,14 +104,14 @@ export function PeriodPills({
   className?: string
 }) {
   return (
-    <div className={joinClassNames('grid grid-cols-2 gap-x-3 gap-y-2.5', className)}>
+    <div className={joinClassNames('flex flex-nowrap items-center gap-3 overflow-x-auto pb-1', className)}>
       {items.map((item) => (
         <button
           key={item.id}
           type="button"
           onClick={() => onChange(item.id)}
           className={joinClassNames(
-            'min-w-[128px] rounded-2xl border px-4 py-2 text-sm font-semibold transition duration-150',
+            'shrink-0 rounded-2xl border px-4 py-2 text-sm font-semibold whitespace-nowrap transition duration-150',
             active === item.id
               ? 'border-[#4431A0] bg-[#4431A0] text-white'
               : 'border-[#e7e9f6] bg-white/90 text-[#4b4f72] hover:border-[#c9c1ff] hover:bg-[#f8f6ff]',
@@ -443,12 +443,12 @@ export function StatPillGrid({
   items: { label: string; value: string; tone: 'up' | 'down' | 'neutral' }[]
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="isolate grid gap-3 sm:grid-cols-3">
       {items.map((item) => (
         <div
           key={item.label}
           className={joinClassNames(
-            'rounded-2xl border px-4 py-4',
+            'relative overflow-hidden rounded-2xl border px-4 py-4',
             item.tone === 'up'
               ? 'border-[#dbd4ff] bg-[#f6f3ff]'
               : item.tone === 'down'
