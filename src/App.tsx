@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useState } from 'react'
+import { Children, type ReactNode, startTransition, useEffect, useState } from 'react'
 import { Bell, ChevronRight, CircleDashed } from 'lucide-react'
 
 import { MobileSidebarButton, Sidebar } from './components/Sidebar'
@@ -41,6 +41,26 @@ const expandedByDefault: Record<SectionId, boolean> = {
 
 function joinClassNames(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(' ')
+}
+
+function MobileRail({
+  children,
+  className,
+  itemClassName,
+}: {
+  children: ReactNode
+  className?: string
+  itemClassName?: string
+}) {
+  return (
+    <div className={joinClassNames('mobile-rail gap-4 md:grid', className)}>
+      {Children.toArray(children).map((child, index) => (
+        <div key={index} className={joinClassNames('mobile-rail-item md:min-w-0', itemClassName)}>
+          {child}
+        </div>
+      ))}
+    </div>
+  )
 }
 
 type PeriodFilter = PeriodKey | 'all'
@@ -355,7 +375,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
 
     return (
       <>
-        <div className="grid gap-4 xl:grid-cols-4">
+        <MobileRail className="xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
           <MetricCard label="Faixa dominante" value={dominantAge.label} detail={`${dominantAge.value}% da carteira`} />
           <MetricCard
             label="Perfil predominante"
@@ -375,9 +395,9 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
             detail="Onde a IA encontra maior elasticidade"
             tone="deep"
           />
-        </div>
+        </MobileRail>
 
-        <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
+        <MobileRail className="xl:grid-cols-[1.2fr_0.8fr]" itemClassName="mobile-rail-item--wide">
           <DistributionBars
             title="Distribuição por faixa etária"
             subtitle="Faixa 35-44 e 45-54 concentram volume, saldo e melhor resposta à personalização."
@@ -390,9 +410,9 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
             centerLabel="Equilíbrio"
             centerValue="95%"
           />
-        </div>
+        </MobileRail>
 
-        <div className="grid gap-4 xl:grid-cols-[1.12fr_0.88fr]">
+        <MobileRail className="xl:grid-cols-[1.12fr_0.88fr]" itemClassName="mobile-rail-item--wide">
           <Surface className="overflow-hidden">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
@@ -406,7 +426,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
               <SectionBadge>Recorte premium</SectionBadge>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-3">
+            <MobileRail className="md:grid-cols-3" itemClassName="mobile-rail-item--compact">
               {[
                 {
                   name: 'Gestores pragmáticos',
@@ -438,11 +458,11 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
                   <p className="mt-3 text-sm font-medium leading-7 text-[#6f7596]">{persona.copy}</p>
                 </div>
               ))}
-            </div>
+            </MobileRail>
           </Surface>
 
           <InsightList title="Leituras demográficas" items={snapshot.highlights} />
-        </div>
+        </MobileRail>
       </>
     )
   }
@@ -450,7 +470,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
   if (activePage === 'channels') {
     return (
       <>
-        <div className="grid gap-4 xl:grid-cols-4">
+        <MobileRail className="xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
           <MetricCard
             label="Canal líder"
             value={snapshot.channels[0].label}
@@ -474,9 +494,9 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
             detail="Usado em perfis resistentes e alto ticket"
             tone="deep"
           />
-        </div>
+        </MobileRail>
 
-        <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
+        <MobileRail className="xl:grid-cols-[1.05fr_0.95fr]" itemClassName="mobile-rail-item--wide">
           <BarList
             title="Peso dos canais na operação"
             subtitle="Mix equilibrado com dominância do WhatsApp na recuperação de curto prazo."
@@ -518,12 +538,12 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
               ))}
             </div>
           </Surface>
-        </div>
+        </MobileRail>
 
-        <div className="grid gap-4 xl:grid-cols-[0.88fr_1.12fr]">
+        <MobileRail className="xl:grid-cols-[0.88fr_1.12fr]" itemClassName="mobile-rail-item--wide">
           <InsightList title="O que a IA observou" items={snapshot.highlights} tone="deep" />
           <InsightList title="Ajustes recomendados" items={snapshot.alerts} />
-        </div>
+        </MobileRail>
       </>
     )
   }
@@ -559,7 +579,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
           tags={segment.signals}
         />
 
-        <div className="grid gap-4 xl:grid-cols-4">
+        <MobileRail className="xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
           <MetricCard
             label="Clientes no cluster"
             value={formatInteger(segmentStats.count)}
@@ -584,16 +604,16 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
             detail="Ganho ao aplicar abordagem ideal"
             tone="deep"
           />
-        </div>
+        </MobileRail>
 
-        <div className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
+        <MobileRail className="xl:grid-cols-[0.95fr_1.05fr]" itemClassName="mobile-rail-item--wide">
           <BarList title="Comportamento típico" subtitle={segment.typicalBehavior} items={segment.distribution} />
           <InsightList
             title="Ação ideal"
             items={[segment.idealAction, ...segment.signals.map((item) => `Sinal predominante: ${item}`)]}
             tone="deep"
           />
-        </div>
+        </MobileRail>
 
         <Surface>
           <div className="mb-6 flex items-center justify-between gap-3">
@@ -608,7 +628,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
             <SectionBadge>Comparativo</SectionBadge>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <MobileRail className="md:grid-cols-2 xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
             {Object.values(segmentProfiles).map((profile) => {
               const isActive = profile.id === activePage
               return (
@@ -639,7 +659,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
                 </button>
               )
             })}
-          </div>
+          </MobileRail>
         </Surface>
       </>
     )
@@ -658,7 +678,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
         tags={strategy.tags}
       />
 
-      <div className="grid gap-4 xl:grid-cols-4">
+      <MobileRail className="xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
         <MetricCard
           label="Casos indicados"
           value={formatInteger(strategyStats.cases)}
@@ -683,9 +703,9 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
           detail="Janela até avanço real"
           tone="deep"
         />
-      </div>
+      </MobileRail>
 
-      <div className="grid gap-4 xl:grid-cols-[0.98fr_1.02fr]">
+      <MobileRail className="xl:grid-cols-[0.98fr_1.02fr]" itemClassName="mobile-rail-item--wide">
         <AreaChart
           title="Cadência recomendada"
           subtitle="Distribuição do esforço ao longo da jornada dessa estratégia."
@@ -694,7 +714,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
           suffix="%"
         />
         <InsightList title="Resultado esperado" items={strategy.outcomes} tone="deep" />
-      </div>
+      </MobileRail>
 
       <Surface>
         <div className="mb-6 flex items-center justify-between gap-3">
@@ -709,7 +729,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
           <SectionBadge>Recomendação</SectionBadge>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <MobileRail className="md:grid-cols-2 xl:grid-cols-4" itemClassName="mobile-rail-item--wide">
           {Object.values(strategyProfiles).map((profile) => {
             const isActive = profile.id === activePage
             return (
@@ -744,7 +764,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
               </div>
             )
           })}
-        </div>
+        </MobileRail>
       </Surface>
     </>
   )
@@ -755,7 +775,7 @@ function OverviewPage({ activePeriod }: { activePeriod: PeriodFilter }) {
 
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-5">
+      <MobileRail className="md:grid-cols-2 2xl:grid-cols-5" itemClassName="mobile-rail-item--compact">
         <MetricCard
           label="Total de clientes"
           value={formatInteger(snapshot.kpis.totalClients)}
@@ -790,9 +810,9 @@ function OverviewPage({ activePeriod }: { activePeriod: PeriodFilter }) {
           tone="deep"
           sparkline={snapshot.trend.map((point) => point.value)}
         />
-      </div>
+      </MobileRail>
 
-      <div className="grid gap-4 xl:grid-cols-[1.12fr_0.88fr]">
+      <MobileRail className="xl:grid-cols-[1.12fr_0.88fr]" itemClassName="mobile-rail-item--wide">
         <AreaChart
           title="Evolução da inadimplência"
           subtitle="Leitura executiva da carteira com foco na estabilidade da régua e no comportamento do atraso."
@@ -804,9 +824,9 @@ function OverviewPage({ activePeriod }: { activePeriod: PeriodFilter }) {
           subtitle="A IA prioriza o canal com melhor combinação entre resposta, velocidade e recuperabilidade."
           items={snapshot.channels}
         />
-      </div>
+      </MobileRail>
 
-      <div className="grid gap-4 xl:grid-cols-[0.92fr_1.08fr]">
+      <MobileRail className="xl:grid-cols-[0.92fr_1.08fr]" itemClassName="mobile-rail-item--wide">
         <DonutCard
           title="Recorte demográfico"
           subtitle="Distribuição por gênero da carteira em cobrança."
@@ -819,12 +839,12 @@ function OverviewPage({ activePeriod }: { activePeriod: PeriodFilter }) {
           subtitle="Faixas centrais da vida produtiva concentram maior valor e melhor previsibilidade de cobrança."
           items={snapshot.ages}
         />
-      </div>
+      </MobileRail>
 
-      <div className="grid gap-4 xl:grid-cols-[1.06fr_0.94fr]">
+      <MobileRail className="xl:grid-cols-[1.06fr_0.94fr]" itemClassName="mobile-rail-item--wide">
         <InsightList title="Sinais estratégicos da operação" items={snapshot.highlights} tone="deep" />
         <InsightList title="Alertas e oportunidades" items={snapshot.alerts} />
-      </div>
+      </MobileRail>
     </>
   )
 }
@@ -879,7 +899,7 @@ function ScorePage({
     <>
       <StatPillGrid items={scoreHighlights} />
 
-      <div className="grid gap-4 xl:grid-cols-4">
+      <MobileRail className="xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
         <MetricCard
           label={headline}
           value={primaryValue}
@@ -904,9 +924,9 @@ function ScorePage({
           detail="A IA prioriza a próxima melhor abordagem"
           tone="deep"
         />
-      </div>
+      </MobileRail>
 
-      <div className="grid gap-4 xl:grid-cols-[1.08fr_0.92fr]">
+      <MobileRail className="xl:grid-cols-[1.08fr_0.92fr]" itemClassName="mobile-rail-item--wide">
         <AreaChart
           title={headline}
           subtitle={detail}
@@ -919,9 +939,9 @@ function ScorePage({
           subtitle="Como os clientes se espalham pelas faixas observadas na leitura atual."
           items={score.distribution}
         />
-      </div>
+      </MobileRail>
 
-      <div className="grid gap-4 xl:grid-cols-[0.94fr_1.06fr]">
+      <MobileRail className="xl:grid-cols-[0.94fr_1.06fr]" itemClassName="mobile-rail-item--wide">
         <InsightList title="Insights acionáveis" items={score.insights} tone="deep" />
         <Surface>
           <div className="mb-5">
@@ -932,7 +952,7 @@ function ScorePage({
               Pequeno bloco editorial para reforçar a narrativa de inteligência aplicada e recomendação.
             </p>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <MobileRail className="md:grid-cols-3" itemClassName="mobile-rail-item--compact">
             {[
               ['Detectar', 'A IA lê resposta, atraso e histórico para priorizar esforço.'],
               ['Ajustar', 'Cada cluster recebe tom, canal e ritmo diferentes.'],
@@ -946,9 +966,9 @@ function ScorePage({
                 <p className="mt-3 text-sm font-medium leading-7 text-[#6e7495]">{copy}</p>
               </div>
             ))}
-          </div>
+          </MobileRail>
         </Surface>
-      </div>
+      </MobileRail>
     </>
   )
 }

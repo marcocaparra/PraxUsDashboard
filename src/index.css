@@ -203,6 +203,35 @@ img {
   animation: pageFade 0.22s ease-out;
 }
 
+@media (max-width: 767px) {
+  .mobile-rail {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.2rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .mobile-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-rail-item {
+    min-width: min(84vw, 20rem);
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  .mobile-rail-item--compact {
+    min-width: min(80vw, 18rem);
+  }
+
+  .mobile-rail-item--wide {
+    min-width: min(90vw, 24rem);
+  }
+}
+
 @keyframes pulse {
   0%,
   100% {

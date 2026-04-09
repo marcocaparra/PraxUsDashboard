@@ -51,7 +51,7 @@ export function Surface({
   return (
     <section
       className={joinClassNames(
-        'relative isolate rounded-[28px] border border-white/70 bg-white/88 p-5 shadow-[0_16px_36px_rgba(20,18,61,0.06)] backdrop-blur-xl',
+        'relative isolate rounded-[24px] border border-white/70 bg-white/88 p-4 shadow-[0_16px_36px_rgba(20,18,61,0.06)] backdrop-blur-xl sm:rounded-[28px] sm:p-5',
         className,
       )}
     >
@@ -78,13 +78,13 @@ export function SectionIntro({
   description: string
 }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5 sm:gap-3">
       <SectionBadge>{eyebrow}</SectionBadge>
       <div className="space-y-2">
-        <h1 className="font-['Manrope'] text-3xl font-extrabold tracking-[-0.04em] text-[#14153d] sm:text-[2.6rem]">
+        <h1 className="font-['Manrope'] text-[1.85rem] font-extrabold tracking-[-0.04em] text-[#14153d] sm:text-[2.6rem]">
           {title}
         </h1>
-        <p className="max-w-3xl text-sm font-medium leading-7 text-[#6d7294] sm:text-[15px]">
+        <p className="max-w-3xl text-sm font-medium leading-6 text-[#6d7294] sm:text-[15px] sm:leading-7">
           {description}
         </p>
       </div>
@@ -104,14 +104,14 @@ export function PeriodPills({
   className?: string
 }) {
   return (
-    <div className={joinClassNames('flex flex-nowrap items-center gap-3 overflow-x-auto pb-1', className)}>
+    <div className={joinClassNames('flex flex-wrap items-center gap-2.5 sm:flex-nowrap sm:gap-3 sm:overflow-x-auto sm:pb-1', className)}>
       {items.map((item) => (
         <button
           key={item.id}
           type="button"
           onClick={() => onChange(item.id)}
           className={joinClassNames(
-            'shrink-0 rounded-2xl border px-4 py-2 text-sm font-semibold whitespace-nowrap transition duration-150',
+            'shrink-0 rounded-2xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition duration-150 sm:px-4',
             active === item.id
               ? 'border-[#4431A0] bg-[#4431A0] text-white'
               : 'border-[#e7e9f6] bg-white/90 text-[#4b4f72] hover:border-[#c9c1ff] hover:bg-[#f8f6ff]',
@@ -163,7 +163,7 @@ export function MetricCard({
             {label}
           </p>
           <div className="space-y-1">
-            <p className="font-['Manrope'] text-[1.95rem] font-extrabold tracking-[-0.04em] text-inherit">
+            <p className="font-['Manrope'] text-[1.75rem] font-extrabold tracking-[-0.04em] text-inherit sm:text-[1.95rem]">
               {value}
             </p>
             <p
@@ -443,23 +443,27 @@ export function StatPillGrid({
   items: { label: string; value: string; tone: 'up' | 'down' | 'neutral' }[]
 }) {
   return (
-    <div className="isolate grid gap-3 sm:grid-cols-3">
+    <div className="mobile-rail gap-3 sm:grid sm:grid-cols-3">
       {items.map((item) => (
         <div
           key={item.label}
-          className={joinClassNames(
-            'relative overflow-hidden rounded-2xl border px-4 py-4',
-            item.tone === 'up'
-              ? 'border-[#dbd4ff] bg-[#f6f3ff]'
-              : item.tone === 'down'
-                ? 'border-[#dbe0f4] bg-[#f6f8fd]'
-                : 'border-[#eceffa] bg-white',
-          )}
+          className="mobile-rail-item mobile-rail-item--compact sm:min-w-0"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7b81a5]">{item.label}</p>
-          <p className="mt-2 font-['Manrope'] text-2xl font-extrabold tracking-[-0.04em] text-[#17183f]">
-            {item.value}
-          </p>
+          <div
+            className={joinClassNames(
+              'relative overflow-hidden rounded-2xl border px-4 py-4',
+              item.tone === 'up'
+                ? 'border-[#dbd4ff] bg-[#f6f3ff]'
+                : item.tone === 'down'
+                  ? 'border-[#dbe0f4] bg-[#f6f8fd]'
+                  : 'border-[#eceffa] bg-white',
+            )}
+          >
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7b81a5]">{item.label}</p>
+            <p className="mt-2 font-['Manrope'] text-2xl font-extrabold tracking-[-0.04em] text-[#17183f]">
+              {item.value}
+            </p>
+          </div>
         </div>
       ))}
     </div>
@@ -517,8 +521,8 @@ export function SpotlightCard({
           {title}
         </div>
         <div className="space-y-2">
-          <h3 className="font-['Manrope'] text-[2rem] font-extrabold tracking-[-0.05em] text-[#14153d]">{headline}</h3>
-          <p className="max-w-2xl text-sm font-medium leading-7 text-[#666c8e]">{description}</p>
+          <h3 className="font-['Manrope'] text-[1.55rem] font-extrabold tracking-[-0.05em] text-[#14153d] sm:text-[2rem]">{headline}</h3>
+          <p className="max-w-2xl text-sm font-medium leading-6 text-[#666c8e] sm:leading-7">{description}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {tags.map((tag) => (

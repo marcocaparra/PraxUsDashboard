@@ -65,19 +65,22 @@ export function Sidebar({
 
       <aside
         className={joinClassNames(
-          'glass-panel gradient-stroke fixed inset-y-5 left-4 z-40 flex rounded-[32px] transition-all duration-300 sm:left-5 lg:inset-y-auto lg:left-auto lg:sticky lg:top-0 lg:h-[calc(100vh-2.5rem)]',
-          mobileOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] lg:translate-x-0',
-          collapsed
-            ? 'w-[min(320px,calc(100vw-2rem))] p-3 sm:w-[min(320px,calc(100vw-2.5rem))] lg:w-[88px]'
-            : 'w-[min(320px,calc(100vw-2rem))] p-4 sm:w-[min(320px,calc(100vw-2.5rem))] lg:w-[312px]',
+          'glass-panel gradient-stroke fixed inset-y-0 left-0 z-40 flex w-[min(84vw,21.5rem)] rounded-r-[32px] rounded-l-none p-4 pb-5 transition-all duration-300 sm:w-[min(78vw,23rem)] lg:inset-y-auto lg:left-auto lg:sticky lg:top-0 lg:h-[calc(100vh-2.5rem)] lg:rounded-[32px]',
+          mobileOpen ? 'translate-x-0' : '-translate-x-[105%] lg:translate-x-0',
+          collapsed ? 'lg:w-[88px] lg:p-3' : 'lg:w-[312px] lg:p-4',
         )}
       >
         <div className="flex min-h-0 w-full flex-col gap-3">
-          <div className={joinClassNames('flex items-center', collapsed ? 'justify-center' : 'justify-between')}>
+          <div
+            className={joinClassNames(
+              'flex items-center border-b border-[#edf0fb] pb-4',
+              collapsed ? 'justify-center lg:border-b-0 lg:pb-0' : 'justify-between',
+            )}
+          >
             <div className={joinClassNames('flex items-center gap-1', collapsed ? 'hidden' : undefined)}>
-              <img src="/praxus-logo-mark.png" alt="Logo da PraxUs AI" className="h-10 w-10 object-contain" />
+              <img src="/praxus-logo-mark.png" alt="Logo da PraxUs AI" className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
               <div className="leading-none">
-                <div className="font-display text-[1.75rem] font-medium tracking-[-0.05em] text-[#182042]">
+                <div className="font-display text-[1.45rem] font-medium tracking-[-0.05em] text-[#182042] sm:text-[1.75rem]">
                   PraxUs <span className="animated-ai-gradient font-semibold">AI</span>
                 </div>
               </div>
@@ -108,7 +111,7 @@ export function Sidebar({
             </div>
           </div>
 
-          <nav className={joinClassNames('min-h-0 flex-1 overflow-y-auto pb-6', collapsed ? 'pr-0' : 'pr-1')}>
+          <nav className={joinClassNames('min-h-0 flex-1 overflow-y-auto pb-6 pt-1', collapsed ? 'pr-0' : 'pr-1')}>
             <div className={joinClassNames('space-y-3 pb-5', collapsed ? '' : 'px-1')}>
               {navigation.map((group) => {
                 const Icon = iconMap[group.id]
@@ -225,7 +228,7 @@ export function Sidebar({
               A
             </button>
           ) : (
-            <div className="px-1 pt-1">
+            <div className="border-t border-[#edf0fb] px-1 pt-4 lg:border-t-0 lg:pt-1">
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((current) => !current)}
