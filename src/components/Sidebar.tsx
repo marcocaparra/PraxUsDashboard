@@ -22,7 +22,7 @@ const iconMap = {
   strategies: WandSparkles,
 } satisfies Record<SectionId, typeof LayoutDashboard>
 
-const landingPageUrl = 'https://landingpage.praxusai.vercel.app/'
+const landingPageUrl = 'https://landingpage-praxusai.vercel.app/'
 
 function joinClassNames(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(' ')
