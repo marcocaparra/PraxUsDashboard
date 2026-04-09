@@ -296,12 +296,12 @@ function App() {
         />
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <Surface className="glass-panel overflow-hidden px-5 py-5 sm:px-6">
+          <Surface className="glass-panel overflow-hidden px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex flex-col gap-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3">
+              <div className="flex items-start justify-between gap-3 sm:gap-4">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
                   <MobileSidebarButton onClick={() => setMobileSidebarOpen(true)} />
-                  <div className="space-y-3">
+                  <div className="min-w-0 flex-1 space-y-3">
                     <div className="font-inter flex flex-wrap items-center gap-2 text-sm font-medium text-[#8388a8]">
                       <span>{activeSectionLabel}</span>
                       <ChevronRight className="h-4 w-4" />
@@ -317,7 +317,7 @@ function App() {
                   aria-pressed={isSubscribed}
                   aria-label={isSubscribed ? 'Notificações inscritas para esta visão' : 'Inscrever notificações desta visão'}
                   className={joinClassNames(
-                    'inline-flex h-11 w-11 items-center justify-center rounded-2xl border transition',
+                    'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition',
                     isSubscribed
                       ? 'border-[#4431A0] bg-[#4431A0] text-white shadow-[0_10px_24px_rgba(68,49,160,0.18)]'
                       : 'border-[rgba(27,45,97,0.11)] bg-white text-[#6a7296] hover:border-[#d4ccff] hover:text-[#4431A0]',
