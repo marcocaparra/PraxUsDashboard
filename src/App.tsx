@@ -34,7 +34,7 @@ import { formatCurrency, formatInteger, formatPercent } from './lib/format'
 
 const expandedByDefault: Record<SectionId, boolean> = {
   dashboard: true,
-  scores: true,
+  scores: false,
   segmentation: false,
   strategies: false,
 }
@@ -271,9 +271,9 @@ function App() {
     <div className="min-h-screen px-4 py-5 text-[#16183d] antialiased sm:px-5 lg:px-6 xl:px-7">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="grid-halo" />
-        <div className="absolute left-[-8%] top-[8%] h-[28rem] w-[28rem] rounded-full bg-[#4431A0]/10 blur-[120px]" />
-        <div className="absolute right-[-6%] top-[-6%] h-[22rem] w-[22rem] rounded-full bg-[#8c7ffb]/12 blur-[120px]" />
-        <div className="absolute bottom-[-12%] left-[30%] h-[18rem] w-[18rem] rounded-full bg-[#d8d2ff]/35 blur-[100px]" />
+        <div className="absolute left-[-8%] top-[8%] h-[28rem] w-[28rem] rounded-full bg-[#dfe4fb]/55 blur-[120px]" />
+        <div className="absolute right-[-6%] top-[-6%] h-[22rem] w-[22rem] rounded-full bg-[#e7eafe]/68 blur-[120px]" />
+        <div className="absolute bottom-[-12%] left-[30%] h-[18rem] w-[18rem] rounded-full bg-[#f3f5fe]/92 blur-[96px]" />
       </div>
 
       <div className="relative mx-auto flex w-full max-w-[1488px] items-start justify-start gap-4 xl:justify-center xl:gap-5">
@@ -295,8 +295,8 @@ function App() {
           onSelectPage={handleSelectPage}
         />
 
-        <div className="flex min-w-0 w-full max-w-full flex-1 flex-col gap-4 overflow-x-hidden">
-          <Surface className="glass-panel overflow-hidden px-4 py-4 sm:px-6 sm:py-5">
+        <div className="flex min-w-0 w-full max-w-full flex-1 flex-col gap-4 overflow-visible">
+          <Surface className="glass-panel px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex flex-col gap-5">
               <div className="flex items-start justify-between gap-3 sm:gap-4">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -327,7 +327,8 @@ function App() {
                 </button>
               </div>
 
-              <div className="-mt-1 flex flex-col gap-3">
+              <div className="-mt-1 flex flex-col gap-3.5">
+                <div className="h-px w-28 rounded-full bg-[linear-gradient(90deg,rgba(215,221,239,0.98),rgba(215,221,239,0.12))] sm:w-36" />
                 <div className="font-inter flex flex-wrap items-center gap-2 text-sm font-medium text-[#8087aa]">
                   <span className="rounded-full border border-[rgba(27,45,97,0.11)] bg-white px-3 py-1.5">
                     Operação nacional
@@ -342,6 +343,8 @@ function App() {
                     Próxima ação guiada por score e cluster
                   </span>
                 </div>
+
+                <div className="h-px w-24 rounded-full bg-[linear-gradient(90deg,rgba(215,221,239,0.98),rgba(215,221,239,0.12))] sm:w-32" />
 
                 <PeriodPills
                   items={periodOptions}

@@ -1,4 +1,5 @@
-import { type Dispatch, type SetStateAction, useState } from 'react'
+import { type Dispatch, type SetStateAction, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import {
   BrainCircuit,
@@ -66,7 +67,7 @@ function SidebarBody({
   onSelectPage,
 }: SidebarBodyProps) {
   return (
-    <div className="flex min-h-0 w-full flex-col gap-3">
+    <div className="flex min-h-0 h-full w-full flex-col gap-3">
       <div
         className={joinClassNames(
           'flex items-center border-b border-[#edf0fb] pb-4',
@@ -111,7 +112,12 @@ function SidebarBody({
         </div>
       </div>
 
-      <nav className={joinClassNames('min-h-0 flex-1 overflow-y-auto pb-6 pt-1', compact ? 'pr-0' : 'pr-1')}>
+      <nav
+        className={joinClassNames(
+          'min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1',
+          mobile ? 'pb-4 pr-1' : compact ? 'pb-6 pr-0' : 'pb-6 pr-1',
+        )}
+      >
         <div className={joinClassNames('space-y-3 pb-5', compact ? '' : 'px-1')}>
           {navigation.map((group) => {
             const Icon = iconMap[group.id]
@@ -142,14 +148,20 @@ function SidebarBody({
               <section
                 key={group.id}
                 className={joinClassNames(
-                  'section-shell rounded-[26px] p-2 transition',
-                  activeWithin ? 'border-[rgba(68,49,160,0.18)] bg-white/88' : 'bg-white/62',
+                  'section-shell rounded-[26px] p-2 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  mobile
+                    ? activeWithin
+                      ? 'border-[#dddff1] bg-white shadow-[0_12px_24px_rgba(17,29,71,0.055)]'
+                      : 'border-[#e7ebf6] bg-white shadow-[0_10px_22px_rgba(17,29,71,0.04)]'
+                    : activeWithin
+                      ? 'border-[rgba(68,49,160,0.18)] bg-white/88'
+                      : 'bg-white/62',
                 )}
               >
                 <button
                   type="button"
                   onClick={() => onToggleSection(group.id)}
-                  className="flex w-full items-center justify-between rounded-[20px] px-3 py-3 text-left transition hover:bg-[#f7f8ff]"
+                  className="flex w-full items-center justify-between rounded-[20px] px-3 py-3 text-left transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#f7f8ff]"
                 >
                   <span className="flex items-center gap-3">
                     <span
@@ -179,11 +191,16 @@ function SidebarBody({
 
                 <div
                   className={joinClassNames(
-                    'grid overflow-hidden transition-all duration-300',
+                    'grid overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]',
                     expanded ? 'grid-rows-[1fr] pt-1' : 'grid-rows-[0fr]',
                   )}
                 >
-                  <div className="min-h-0 overflow-hidden">
+                  <div
+                    className={joinClassNames(
+                      'min-h-0 overflow-hidden transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                      expanded ? 'translate-y-0 opacity-100' : '-translate-y-1.5 opacity-0',
+                    )}
+                  >
                     <div className="space-y-1 px-2 pb-2">
                       {group.pages.map((page) => {
                         const isActive = page.id === activePage
@@ -228,11 +245,19 @@ function SidebarBody({
           A
         </button>
       ) : (
-        <div className={joinClassNames('border-t border-[#edf0fb] px-1 pt-4', mobile ? '' : 'lg:border-t-0 lg:pt-1')}>
+        <div
+          className={joinClassNames(
+            'mt-auto shrink-0 border-t border-[#edf0fb] px-1 pt-4',
+            mobile ? '' : 'lg:border-t-0 lg:pt-1',
+          )}
+        >
           <button
             type="button"
             onClick={() => setProfileMenuOpen((current) => !current)}
-            className="section-shell flex w-full items-center gap-3 rounded-[24px] px-3 py-3 text-left transition hover:border-[rgba(68,49,160,0.18)] hover:bg-white/92"
+            className={joinClassNames(
+              'section-shell flex w-full items-center gap-3 rounded-[24px] px-3 py-3 text-left transition hover:border-[rgba(68,49,160,0.18)] hover:bg-white/92',
+              mobile ? 'border-[#e7ebf6] bg-white shadow-[0_10px_22px_rgba(17,29,71,0.04)]' : undefined,
+            )}
             aria-expanded={profileMenuOpen}
             aria-label="Abrir opções da conta admin"
           >
@@ -314,15 +339,76 @@ export function Sidebar({
 }: SidebarProps) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
 
+  useEffect(() => {
+    if (!mobileOpen) return
+
+    const htmlStyle = document.documentElement.style
+    const bodyStyle = document.body.style
+    const previousHtmlOverflow = htmlStyle.overflow
+    const previousBodyOverflow = bodyStyle.overflow
+    const previousHtmlOverscroll = htmlStyle.overscrollBehaviorY
+    const previousBodyOverscroll = bodyStyle.overscrollBehaviorY
+
+    htmlStyle.overflow = 'hidden'
+    bodyStyle.overflow = 'hidden'
+    htmlStyle.overscrollBehaviorY = 'none'
+    bodyStyle.overscrollBehaviorY = 'none'
+
+    return () => {
+      htmlStyle.overflow = previousHtmlOverflow
+      bodyStyle.overflow = previousBodyOverflow
+      htmlStyle.overscrollBehaviorY = previousHtmlOverscroll
+      bodyStyle.overscrollBehaviorY = previousBodyOverscroll
+    }
+  }, [mobileOpen])
+
+  const mobileDrawer =
+    typeof document !== 'undefined'
+      ? createPortal(
+          <>
+            <div
+              className={joinClassNames(
+                'fixed inset-0 z-30 transition-[opacity,backdrop-filter,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden',
+                mobileOpen ? 'pointer-events-auto' : 'pointer-events-none',
+              )}
+              style={{
+                opacity: mobileOpen ? 1 : 0,
+                backgroundColor: mobileOpen ? 'rgba(17, 20, 48, 0.08)' : 'rgba(17, 20, 48, 0)',
+                backdropFilter: mobileOpen ? 'blur(1px)' : 'blur(0px)',
+              }}
+              onClick={onCloseMobile}
+            />
+            <aside
+              className={joinClassNames(
+                'fixed inset-y-0 left-0 z-40 flex h-[100dvh] max-h-[100dvh] w-[min(86vw,22rem)] overflow-hidden rounded-none rounded-r-[34px] border-r border-[#e6ebf8] bg-[linear-gradient(180deg,#ffffff_0%,#f8faff_100%)] shadow-[0_18px_40px_rgba(17,29,71,0.10)] will-change-transform transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden',
+                mobileOpen ? 'pointer-events-auto translate-x-0 opacity-100' : 'pointer-events-none -translate-x-[102%] opacity-100',
+              )}
+              aria-hidden={!mobileOpen}
+            >
+              <div className="h-full w-full overflow-hidden px-4 pr-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1.1rem)]">
+                <SidebarBody
+                  navigation={navigation}
+                  activePage={activePage}
+                  expandedSections={expandedSections}
+                  compact={false}
+                  mobile={true}
+                  profileMenuOpen={profileMenuOpen}
+                  setProfileMenuOpen={setProfileMenuOpen}
+                  onCloseMobile={onCloseMobile}
+                  onToggleCollapse={onToggleCollapse}
+                  onExpandFromCollapsed={onExpandFromCollapsed}
+                  onToggleSection={onToggleSection}
+                  onSelectPage={onSelectPage}
+                />
+              </div>
+            </aside>
+          </>,
+          document.body,
+        )
+      : null
+
   return (
     <>
-      {mobileOpen ? (
-        <div
-          className="fixed inset-0 z-30 bg-[#111430]/28 backdrop-blur-sm transition lg:hidden"
-          onClick={onCloseMobile}
-        />
-      ) : null}
-
       <aside
         className={joinClassNames(
           'glass-panel gradient-stroke hidden lg:sticky lg:top-0 lg:flex lg:h-[calc(100vh-2.5rem)] lg:rounded-[32px]',
@@ -345,24 +431,7 @@ export function Sidebar({
         />
       </aside>
 
-      {mobileOpen ? (
-        <aside className="glass-panel gradient-stroke fixed inset-y-0 left-0 z-40 flex w-[min(84vw,21.5rem)] rounded-r-[32px] rounded-l-none p-4 pb-5 sm:w-[min(78vw,23rem)] lg:hidden">
-          <SidebarBody
-            navigation={navigation}
-            activePage={activePage}
-            expandedSections={expandedSections}
-            compact={false}
-            mobile={true}
-            profileMenuOpen={profileMenuOpen}
-            setProfileMenuOpen={setProfileMenuOpen}
-            onCloseMobile={onCloseMobile}
-            onToggleCollapse={onToggleCollapse}
-            onExpandFromCollapsed={onExpandFromCollapsed}
-            onToggleSection={onToggleSection}
-            onSelectPage={onSelectPage}
-          />
-        </aside>
-      ) : null}
+      {mobileDrawer}
     </>
   )
 }
