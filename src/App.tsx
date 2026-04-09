@@ -53,9 +53,9 @@ function MobileRail({
   itemClassName?: string
 }) {
   return (
-    <div className={joinClassNames('mobile-rail gap-4 md:grid', className)}>
+    <div className={joinClassNames('mobile-rail w-full min-w-0 max-w-full gap-4 md:grid', className)}>
       {Children.toArray(children).map((child, index) => (
-        <div key={index} className={joinClassNames('mobile-rail-item md:min-w-0', itemClassName)}>
+        <div key={index} className={joinClassNames('mobile-rail-item max-w-full md:min-w-0', itemClassName)}>
           {child}
         </div>
       ))}
@@ -276,7 +276,7 @@ function App() {
         <div className="absolute bottom-[-12%] left-[30%] h-[18rem] w-[18rem] rounded-full bg-[#d8d2ff]/35 blur-[100px]" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[1488px] items-start justify-center gap-4 xl:gap-5">
+      <div className="relative mx-auto flex w-full max-w-[1488px] items-start justify-start gap-4 xl:justify-center xl:gap-5">
         <Sidebar
           navigation={navigation}
           activePage={activePage}
@@ -295,7 +295,7 @@ function App() {
           onSelectPage={handleSelectPage}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="flex min-w-0 w-full max-w-full flex-1 flex-col gap-4 overflow-x-hidden">
           <Surface className="glass-panel overflow-hidden px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex flex-col gap-5">
               <div className="flex items-start justify-between gap-3 sm:gap-4">
@@ -353,7 +353,7 @@ function App() {
             </div>
           </Surface>
 
-          <main key={`${activePage}-${activePeriod}`} className="page-reveal flex flex-col gap-4">
+          <main key={`${activePage}-${activePeriod}`} className="page-reveal flex min-w-0 w-full max-w-full flex-col gap-4">
             {renderPage(activePage, activePeriod)}
           </main>
         </div>

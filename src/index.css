@@ -208,6 +208,9 @@ img {
 @media (max-width: 767px) {
   .mobile-rail {
     display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     padding-bottom: 0.2rem;
@@ -221,16 +224,19 @@ img {
 
   .mobile-rail-item {
     min-width: min(84vw, 20rem);
+    max-width: calc(100vw - 2rem);
     flex: 0 0 auto;
     scroll-snap-align: start;
   }
 
   .mobile-rail-item--compact {
     min-width: min(80vw, 18rem);
+    max-width: calc(100vw - 2rem);
   }
 
   .mobile-rail-item--wide {
     min-width: min(90vw, 24rem);
+    max-width: calc(100vw - 2rem);
   }
 }
 

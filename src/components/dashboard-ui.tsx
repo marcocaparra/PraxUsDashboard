@@ -51,7 +51,7 @@ export function Surface({
   return (
     <section
       className={joinClassNames(
-        'relative isolate rounded-[24px] border border-white/70 bg-white/88 p-4 shadow-[0_16px_36px_rgba(20,18,61,0.06)] backdrop-blur-xl sm:rounded-[28px] sm:p-5',
+        'relative isolate w-full min-w-0 max-w-full rounded-[24px] border border-white/70 bg-white/88 p-4 shadow-[0_16px_36px_rgba(20,18,61,0.06)] backdrop-blur-xl sm:rounded-[28px] sm:p-5',
         className,
       )}
     >
