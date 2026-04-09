@@ -51,7 +51,7 @@ export function Surface({
   return (
     <section
       className={joinClassNames(
-        'rounded-[28px] border border-white/70 bg-white/88 p-5 shadow-[0_20px_60px_rgba(20,18,61,0.08)] backdrop-blur-xl',
+        'rounded-[28px] border border-white/70 bg-white/88 p-5 shadow-[0_16px_36px_rgba(20,18,61,0.06)] backdrop-blur-xl',
         className,
       )}
     >
@@ -96,22 +96,24 @@ export function PeriodPills({
   items,
   active,
   onChange,
+  className,
 }: {
   items: { id: string; label: string }[]
   active: string
   onChange: (value: string) => void
+  className?: string
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={joinClassNames('grid grid-cols-2 gap-x-3 gap-y-2.5', className)}>
       {items.map((item) => (
         <button
           key={item.id}
           type="button"
           onClick={() => onChange(item.id)}
           className={joinClassNames(
-            'rounded-2xl border px-4 py-2 text-sm font-semibold transition duration-200',
+            'min-w-[128px] rounded-2xl border px-4 py-2 text-sm font-semibold transition duration-150',
             active === item.id
-              ? 'border-[#4431A0] bg-[#4431A0] text-white shadow-[0_14px_30px_rgba(68,49,160,0.28)]'
+              ? 'border-[#4431A0] bg-[#4431A0] text-white'
               : 'border-[#e7e9f6] bg-white/90 text-[#4b4f72] hover:border-[#c9c1ff] hover:bg-[#f8f6ff]',
           )}
         >
@@ -318,7 +320,7 @@ export function BarList({
             </div>
             <div className="h-3 rounded-full bg-[#f0f2fb]">
               <div
-                className="h-3 rounded-full shadow-[0_12px_24px_rgba(68,49,160,0.22)]"
+                className="h-3 rounded-full"
                 style={{ width: `${item.value}%`, backgroundColor: item.color }}
               />
             </div>
@@ -446,7 +448,7 @@ export function StatPillGrid({
         <div
           key={item.label}
           className={joinClassNames(
-            'rounded-2xl border px-4 py-4 shadow-[0_8px_20px_rgba(19,18,53,0.04)]',
+            'rounded-2xl border px-4 py-4',
             item.tone === 'up'
               ? 'border-[#dbd4ff] bg-[#f6f3ff]'
               : item.tone === 'down'
@@ -522,7 +524,7 @@ export function SpotlightCard({
           {tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-white/60 px-3 py-1.5 text-xs font-semibold text-[#475074] shadow-[0_8px_16px_rgba(25,25,55,0.04)]"
+              className="rounded-full border border-white/60 px-3 py-1.5 text-xs font-semibold text-[#475074]"
               style={{ backgroundColor: `${accent}0f` }}
             >
               {tag}

@@ -1,10 +1,5 @@
-import { startTransition, useState } from 'react'
-import {
-  Bell,
-  BrainCircuit,
-  ChevronRight,
-  CircleDashed,
-} from 'lucide-react'
+import { startTransition, useEffect, useState } from 'react'
+import { Bell, ChevronRight, CircleDashed } from 'lucide-react'
 
 import { MobileSidebarButton, Sidebar } from './components/Sidebar'
 import {
@@ -52,11 +47,29 @@ function App() {
   const [activePeriod, setActivePeriod] = useState<PeriodKey>('90d')
   const [activePage, setActivePage] = useState<PageId>('overview')
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [expandedSections, setExpandedSections] = useState<Record<SectionId, boolean>>(expandedByDefault)
+  const [subscribedPages, setSubscribedPages] = useState<Partial<Record<PageId, boolean>>>(() => {
+    try {
+      const saved = window.localStorage.getItem('praxus-dashboard-subscriptions')
+      return saved ? (JSON.parse(saved) as Partial<Record<PageId, boolean>>) : {}
+    } catch {
+      return {}
+    }
+  })
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('praxus-dashboard-subscriptions', JSON.stringify(subscribedPages))
+    } catch {
+      // Ignore storage issues in the demo environment.
+    }
+  }, [subscribedPages])
 
   const meta = pageMeta[activePage]
   const snapshot = overviewByPeriod[activePeriod]
   const activeSectionLabel = navigation.find((group) => group.id === meta.section)?.label ?? 'Dashboard'
+  const isSubscribed = Boolean(subscribedPages[activePage])
 
   const handleSelectPage = (page: PageId, section: SectionId) => {
     startTransition(() => {
@@ -82,33 +95,49 @@ function App() {
     })
   }
 
+  const handleToggleSubscription = () => {
+    setSubscribedPages((current) => ({
+      ...current,
+      [activePage]: !current[activePage],
+    }))
+  }
+
   return (
-    <div className="min-h-screen bg-[#f6f7ff] px-4 py-4 text-[#16183d] antialiased lg:px-5">
+    <div className="min-h-screen px-5 py-5 text-[#16183d] antialiased lg:px-6">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="grid-halo" />
         <div className="absolute left-[-8%] top-[8%] h-[28rem] w-[28rem] rounded-full bg-[#4431A0]/10 blur-[120px]" />
         <div className="absolute right-[-6%] top-[-6%] h-[22rem] w-[22rem] rounded-full bg-[#8c7ffb]/12 blur-[120px]" />
         <div className="absolute bottom-[-12%] left-[30%] h-[18rem] w-[18rem] rounded-full bg-[#d8d2ff]/35 blur-[100px]" />
       </div>
 
-      <div className="relative mx-auto flex max-w-[1580px] gap-4">
+      <div className="relative mx-auto flex w-full max-w-[1528px] items-start gap-9">
         <Sidebar
           navigation={navigation}
           activePage={activePage}
           expandedSections={expandedSections}
           mobileOpen={mobileSidebarOpen}
+          collapsed={sidebarCollapsed}
           onCloseMobile={() => setMobileSidebarOpen(false)}
+          onToggleCollapse={() => setSidebarCollapsed((current) => !current)}
+          onExpandFromCollapsed={(section) => {
+            startTransition(() => {
+              setSidebarCollapsed(false)
+              setExpandedSections((current) => ({ ...current, [section]: true }))
+            })
+          }}
           onToggleSection={handleToggleSection}
           onSelectPage={handleSelectPage}
         />
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <Surface className="overflow-hidden px-5 py-5 sm:px-6">
+          <Surface className="glass-panel overflow-hidden px-5 py-5 sm:px-6">
             <div className="flex flex-col gap-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <MobileSidebarButton onClick={() => setMobileSidebarOpen(true)} />
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#8388a8]">
+                    <div className="font-inter flex flex-wrap items-center gap-2 text-sm font-medium text-[#8388a8]">
                       <span>{activeSectionLabel}</span>
                       <ChevronRight className="h-4 w-4" />
                       <span className="text-[#4e5577]">{meta.title}</span>
@@ -116,47 +145,42 @@ function App() {
                     <SectionIntro eyebrow={meta.eyebrow} title={meta.title} description={meta.description} />
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center justify-end gap-3">
-                  <div className="hidden items-center gap-3 rounded-[24px] border border-[#eceffc] bg-[#fafbff] px-4 py-3 lg:flex">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f1eeff] text-[#4431A0]">
-                      <BrainCircuit className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7a80a2]">
-                        Leitura ativa
-                      </p>
-                      <p className="text-sm font-semibold text-[#17183f]">IA ajustando estratégia em tempo real</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#eceffc] bg-white text-[#6a7296] transition hover:border-[#d4ccff] hover:text-[#4431A0]"
-                    >
-                      <Bell className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-2 rounded-2xl bg-[#171b4e] px-4 py-3 text-sm font-semibold text-white shadow-[0_18px_34px_rgba(23,27,78,0.2)] transition hover:translate-y-[-1px]"
-                    >
-                      <img src="/praxus-mark-white.svg" alt="PraxUs AI" className="h-4 w-4" />
-                      Modo demo pronto
-                    </button>
-                  </div>
-                </div>
+
+                <button
+                  type="button"
+                  onClick={handleToggleSubscription}
+                  aria-pressed={isSubscribed}
+                  aria-label={isSubscribed ? 'Notificações inscritas para esta visão' : 'Inscrever notificações desta visão'}
+                  className={joinClassNames(
+                    'inline-flex h-11 w-11 items-center justify-center rounded-2xl border transition',
+                    isSubscribed
+                      ? 'border-[#4431A0] bg-[#4431A0] text-white shadow-[0_10px_24px_rgba(68,49,160,0.18)]'
+                      : 'border-[rgba(27,45,97,0.11)] bg-white text-[#6a7296] hover:border-[#d4ccff] hover:text-[#4431A0]',
+                  )}
+                >
+                  <Bell className="h-4 w-4" />
+                </button>
               </div>
 
               <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#8087aa]">
-                  <span className="rounded-full border border-[#eceffc] bg-white px-3 py-1.5">Operação nacional</span>
-                  <span className="rounded-full border border-[#eceffc] bg-white px-3 py-1.5">
+                <div className="font-inter flex flex-wrap items-center gap-2 text-sm font-medium text-[#8087aa]">
+                  <span className="rounded-full border border-[rgba(27,45,97,0.11)] bg-white px-3 py-1.5">
+                    Operação nacional
+                  </span>
+                  <span className="rounded-full border border-[rgba(27,45,97,0.11)] bg-white px-3 py-1.5">
                     Carteira analisada: {formatInteger(snapshot.kpis.analyzedByAi)}
                   </span>
-                  <span className="rounded-full border border-[#eceffc] bg-white px-3 py-1.5">
+                  <span className="rounded-full border border-[rgba(27,45,97,0.11)] bg-white px-3 py-1.5">
                     Próxima ação guiada por score e cluster
                   </span>
                 </div>
-                <PeriodPills items={periodOptions} active={activePeriod} onChange={handleChangePeriod} />
+
+                <PeriodPills
+                  items={periodOptions}
+                  active={activePeriod}
+                  onChange={handleChangePeriod}
+                  className="self-end xl:ml-auto xl:mr-2"
+                />
               </div>
             </div>
           </Surface>
@@ -185,15 +209,30 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
       <>
         <div className="grid gap-4 xl:grid-cols-4">
           <MetricCard label="Faixa dominante" value={dominantAge.label} detail={`${dominantAge.value}% da carteira`} />
-          <MetricCard label="Perfil predominante" value={dominantGender.label} detail={`${dominantGender.value}% da carteira`} tone="neutral" />
-          <MetricCard label="Ticket mais sensível" value="R$ 2,8 mil" detail="Melhor resposta entre 35-44 anos" tone="neutral" />
-          <MetricCard label="Atraso com maior aderência" value="16 a 30 dias" detail="Onde a IA encontra maior elasticidade" tone="deep" />
+          <MetricCard
+            label="Perfil predominante"
+            value={dominantGender.label}
+            detail={`${dominantGender.value}% da carteira`}
+            tone="neutral"
+          />
+          <MetricCard
+            label="Ticket mais sensível"
+            value="R$ 2,8 mil"
+            detail="Melhor resposta entre 35-44 anos"
+            tone="neutral"
+          />
+          <MetricCard
+            label="Atraso com maior aderência"
+            value="16 a 30 dias"
+            detail="Onde a IA encontra maior elasticidade"
+            tone="deep"
+          />
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
           <DistributionBars
             title="Distribuição por faixa etária"
-            subtitle="Faixa 35-44 e 45-54 concentram volume, saldo e melhor resposta a personalização."
+            subtitle="Faixa 35-44 e 45-54 concentram volume, saldo e melhor resposta à personalização."
             items={snapshot.ages}
           />
           <DonutCard
@@ -239,12 +278,14 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
               ].map((persona, index) => (
                 <div
                   key={persona.name}
-                  className="rounded-[24px] border border-[#eceffc] bg-[linear-gradient(180deg,#ffffff,#faf9ff)] p-5 shadow-[0_16px_30px_rgba(16,19,56,0.05)]"
+                  className="rounded-[24px] border border-[#eceffc] bg-[linear-gradient(180deg,#ffffff,#faf9ff)] p-5 shadow-[0_12px_24px_rgba(16,19,56,0.04)]"
                 >
                   <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f2efff] font-semibold text-[#4431A0]">
                     0{index + 1}
                   </div>
-                  <p className="font-['Manrope'] text-xl font-extrabold tracking-[-0.04em] text-[#17183f]">{persona.name}</p>
+                  <p className="font-['Manrope'] text-xl font-extrabold tracking-[-0.04em] text-[#17183f]">
+                    {persona.name}
+                  </p>
                   <p className="mt-2 text-sm font-semibold text-[#5d66a6]">{persona.age}</p>
                   <p className="mt-3 text-sm font-medium leading-7 text-[#6f7596]">{persona.copy}</p>
                 </div>
@@ -262,10 +303,29 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
     return (
       <>
         <div className="grid gap-4 xl:grid-cols-4">
-          <MetricCard label="Canal líder" value={snapshot.channels[0].label} detail={`${snapshot.channels[0].value}% do volume ativo`} />
-          <MetricCard label="Melhor janela" value="09h - 11h" detail="Maior taxa de resposta nos clusters objetivos" tone="neutral" />
-          <MetricCard label="Canal de reforço" value="SMS" detail="Escala urgência sem elevar ruído" tone="neutral" />
-          <MetricCard label="Escalonamento" value="Voz + e-mail" detail="Usado em perfis resistentes e alto ticket" tone="deep" />
+          <MetricCard
+            label="Canal líder"
+            value={snapshot.channels[0].label}
+            detail={`${snapshot.channels[0].value}% do volume ativo`}
+          />
+          <MetricCard
+            label="Melhor janela"
+            value="09h - 11h"
+            detail="Maior taxa de resposta nos clusters objetivos"
+            tone="neutral"
+          />
+          <MetricCard
+            label="Canal de reforço"
+            value="SMS"
+            detail="Escala urgência sem elevar ruído"
+            tone="neutral"
+          />
+          <MetricCard
+            label="Escalonamento"
+            value="Voz + e-mail"
+            detail="Usado em perfis resistentes e alto ticket"
+            tone="deep"
+          />
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
@@ -290,7 +350,10 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
                 ['Toque 3', 'WhatsApp explicativo ou acordo assistido', '#A99CF9'],
                 ['Toque 4', 'E-mail detalhado ou voz para escalonamento', '#DCD7FF'],
               ].map(([step, text, color]) => (
-                <div key={step} className="flex items-center gap-4 rounded-2xl border border-[#edf0fb] bg-[#fafbff] px-4 py-4">
+                <div
+                  key={step}
+                  className="flex items-center gap-4 rounded-2xl border border-[#edf0fb] bg-[#fafbff] px-4 py-4"
+                >
                   <span className="h-11 w-11 rounded-2xl" style={{ backgroundColor: `${color}20` }}>
                     <span
                       className="flex h-full w-full items-center justify-center text-sm font-bold"
@@ -329,7 +392,12 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
     return <ScorePage kind="risk" activePeriod={activePeriod} />
   }
 
-  if (activePage === 'objectives' || activePage === 'explanatory' || activePage === 'negotiable' || activePage === 'resistant') {
+  if (
+    activePage === 'objectives' ||
+    activePage === 'explanatory' ||
+    activePage === 'negotiable' ||
+    activePage === 'resistant'
+  ) {
     const segment = segmentProfiles[activePage]
 
     return (
@@ -370,11 +438,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
-          <BarList
-            title="Comportamento típico"
-            subtitle={segment.typicalBehavior}
-            items={segment.distribution}
-          />
+          <BarList title="Comportamento típico" subtitle={segment.typicalBehavior} items={segment.distribution} />
           <InsightList
             title="Ação ideal"
             items={[segment.idealAction, ...segment.signals.map((item) => `Sinal predominante: ${item}`)]}
@@ -402,16 +466,19 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
                 <button
                   key={profile.id}
                   type="button"
-                  onClick={() => null}
+                  onClick={() => undefined}
                   className={joinClassNames(
                     'rounded-[24px] border p-5 text-left transition',
                     isActive
-                      ? 'border-[#d6d0ff] bg-[linear-gradient(180deg,#ffffff,#f6f3ff)] shadow-[0_18px_36px_rgba(68,49,160,0.12)]'
+                      ? 'border-[#d6d0ff] bg-[linear-gradient(180deg,#ffffff,#f6f3ff)]'
                       : 'border-[#eef1fb] bg-[#fbfcff]',
                   )}
                 >
                   <div className="mb-4 flex items-center justify-between">
-                    <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ backgroundColor: `${profile.accent}14`, color: profile.accent }}>
+                    <span
+                      className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                      style={{ backgroundColor: `${profile.accent}14`, color: profile.accent }}
+                    >
                       {profile.label.split(' ')[0]}
                     </span>
                     <span className="font-['Manrope'] text-xl font-extrabold tracking-[-0.04em] text-[#17183f]">
@@ -499,7 +566,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodKey) {
               <div
                 key={profile.id}
                 className={joinClassNames(
-                  'rounded-[24px] border p-5 shadow-[0_16px_30px_rgba(16,19,56,0.04)]',
+                  'rounded-[24px] border p-5',
                   isActive ? 'border-[#d8d2ff] bg-[#f7f4ff]' : 'border-[#eef1fb] bg-[#fcfdff]',
                 )}
               >
@@ -595,7 +662,7 @@ function OverviewPage({ activePeriod }: { activePeriod: PeriodKey }) {
           subtitle="Distribuição por gênero da carteira em cobrança."
           slices={snapshot.gender}
           centerLabel="Carteira lida"
-          centerValue={formatPercent(snapshot.kpis.analyzedByAi / snapshot.kpis.totalClients * 100, 0)}
+          centerValue={formatPercent((snapshot.kpis.analyzedByAi / snapshot.kpis.totalClients) * 100, 0)}
         />
         <DistributionBars
           title="Faixa etária"
@@ -619,7 +686,12 @@ function ScorePage({
   kind: 'response' | 'payment' | 'risk'
   activePeriod: PeriodKey
 }) {
-  const score = kind === 'response' ? responseScores[activePeriod] : kind === 'payment' ? paymentScores[activePeriod] : riskScores[activePeriod]
+  const score =
+    kind === 'response'
+      ? responseScores[activePeriod]
+      : kind === 'payment'
+        ? paymentScores[activePeriod]
+        : riskScores[activePeriod]
   const headline =
     kind === 'response'
       ? 'Score médio de resposta'
@@ -634,8 +706,7 @@ function ScorePage({
         ? 'Combina intenção de pagamento, prazo e elasticidade a acordo.'
         : 'Mostra os casos que pedem mudança de canal, firmeza ou escalonamento.'
 
-  const primaryValue =
-    kind === 'risk' ? `${formatInteger(score.average)} clientes` : `${score.average}/100`
+  const primaryValue = kind === 'risk' ? `${formatInteger(score.average)} clientes` : `${score.average}/100`
 
   const secondaryLabel =
     kind === 'response'
@@ -644,20 +715,37 @@ function ScorePage({
         ? 'Sensíveis a acordo'
         : 'Casos com resistência elevada'
 
-  const secondaryValue =
-    kind === 'risk'
-      ? `${formatInteger(score.secondary)} casos`
-      : `${score.secondary}%`
+  const secondaryValue = kind === 'risk' ? `${formatInteger(score.secondary)} casos` : `${score.secondary}%`
 
   return (
     <>
       <StatPillGrid items={score.highlights} />
 
       <div className="grid gap-4 xl:grid-cols-4">
-        <MetricCard label={headline} value={primaryValue} detail={detail} sparkline={score.trend.map((point) => point.value)} />
-        <MetricCard label="Tendência da janela" value={score.highlights[1].value} detail="Variação visual mockada por período" tone="neutral" />
-        <MetricCard label={secondaryLabel} value={secondaryValue} detail="Faixa que mais pede ajuste da régua" tone="neutral" />
-        <MetricCard label="Leitura recomendada" value="Ação guiada" detail="A IA prioriza a próxima melhor abordagem" tone="deep" />
+        <MetricCard
+          label={headline}
+          value={primaryValue}
+          detail={detail}
+          sparkline={score.trend.map((point) => point.value)}
+        />
+        <MetricCard
+          label="Tendência da janela"
+          value={score.highlights[1].value}
+          detail="Variação visual mockada por período"
+          tone="neutral"
+        />
+        <MetricCard
+          label={secondaryLabel}
+          value={secondaryValue}
+          detail="Faixa que mais pede ajuste da régua"
+          tone="neutral"
+        />
+        <MetricCard
+          label="Leitura recomendada"
+          value="Ação guiada"
+          detail="A IA prioriza a próxima melhor abordagem"
+          tone="deep"
+        />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.08fr_0.92fr]">
@@ -666,7 +754,7 @@ function ScorePage({
           subtitle={detail}
           points={score.trend}
           accent={kind === 'risk' ? '#1D255A' : kind === 'payment' ? '#7D6CF1' : '#4431A0'}
-          suffix={kind === 'risk' ? '' : ''}
+          suffix=""
         />
         <DistributionBars
           title="Distribuição"
@@ -679,7 +767,9 @@ function ScorePage({
         <InsightList title="Insights acionáveis" items={score.insights} tone="deep" />
         <Surface>
           <div className="mb-5">
-            <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">Conexão entre score e ação</h3>
+            <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+              Conexão entre score e ação
+            </h3>
             <p className="mt-1 text-sm font-medium text-[#72779a]">
               Pequeno bloco editorial para reforçar a narrativa de inteligência aplicada e recomendação.
             </p>
