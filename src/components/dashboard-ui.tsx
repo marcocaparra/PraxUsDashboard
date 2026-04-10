@@ -514,8 +514,8 @@ export function SpotlightCard({
   tags: string[]
 }) {
   return (
-    <Surface className="relative overflow-hidden border-white/80 bg-[linear-gradient(145deg,#ffffff,rgba(244,241,255,0.95))]">
-      <div className="absolute right-[-10%] top-[-15%] h-44 w-44 rounded-full blur-3xl" style={{ backgroundColor: `${accent}25` }} />
+    <Surface className="spotlight-card-gradient relative overflow-hidden border-white/80 bg-[linear-gradient(145deg,#ffffff,rgba(244,241,255,0.95))]">
+      <div className="absolute right-[-10%] top-[-15%] h-44 w-44 rounded-full blur-3xl pointer-events-none" style={{ backgroundColor: `${accent}25`, maskImage: 'radial-gradient(circle at center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0) 100%)' }} />
       <div className="relative z-10 space-y-4">
         <div className="inline-flex rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ backgroundColor: `${accent}14`, color: accent }}>
           {title}

@@ -18,6 +18,7 @@ import {
 } from './components/dashboard-ui'
 import {
   navigation,
+  nextActionPlansByPeriod,
   overviewByPeriod,
   pageMeta,
   paymentScores,
@@ -33,6 +34,7 @@ import {
 import { formatCurrency, formatInteger, formatPercent } from './lib/format'
 
 const expandedByDefault: Record<SectionId, boolean> = {
+  nextActions: false,
   dashboard: true,
   scores: false,
   segmentation: false,
@@ -162,6 +164,10 @@ function getScoreSnapshot(kind: 'response' | 'payment' | 'risk', period: PeriodF
   }
 
   return kind === 'response' ? responseScores[period] : kind === 'payment' ? paymentScores[period] : riskScores[period]
+}
+
+function getNextActionPlan(period: PeriodFilter) {
+  return nextActionPlansByPeriod[period]
 }
 
 function getSegmentStats(
@@ -368,6 +374,10 @@ function App() {
 function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
   const snapshot = getOverviewSnapshot(activePeriod)
 
+  if (activePage === 'nextActions') {
+    return <NextActionsPage activePeriod={activePeriod} />
+  }
+
   if (activePage === 'overview') {
     return <OverviewPage activePeriod={activePeriod} />
   }
@@ -432,19 +442,19 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
             <MobileRail className="md:grid-cols-3" itemClassName="mobile-rail-item--compact">
               {[
                 {
-                  name: 'Gestores pragmáticos',
+                  name: 'Gabriela | persona confusa',
                   age: '35-44 anos',
-                  copy: 'Preferem linguagem objetiva, link direto e reforço de prazo.',
+                  copy: 'Precisa entender a origem da cobrança, o valor e o próximo passo antes de pagar.',
                 },
                 {
-                  name: 'Explicativos cautelosos',
-                  age: '45-54 anos',
-                  copy: 'Aderem melhor quando entendem valor, origem da cobrança e próximos passos.',
+                  name: 'Jaqueline | persona receosa',
+                  age: '28-41 anos',
+                  copy: 'Quer resolver, mas só avança quando vê prova clara de legitimidade e segurança.',
                 },
                 {
-                  name: 'Flexíveis em acordo',
-                  age: '25-34 anos',
-                  copy: 'Respondem rápido a simulações simples e parcelamento sem fricção.',
+                  name: 'Maurício | persona evasiva',
+                  age: '36-52 anos',
+                  copy: 'Reconhece a dívida, mas evita o contato quando a régua repete canal e argumento.',
                 },
               ].map((persona, index) => (
                 <div
@@ -482,7 +492,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
           <MetricCard
             label="Melhor janela"
             value="09h - 11h"
-            detail="Maior taxa de resposta nos clusters objetivos"
+            detail="Maior taxa de resposta nas personas confusa e receosa"
             tone="neutral"
           />
           <MetricCard
@@ -494,7 +504,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
           <MetricCard
             label="Escalonamento"
             value="Voz + e-mail"
-            detail="Usado em perfis resistentes e alto ticket"
+            detail="Usado em evasivos de alto ticket e atrito elevado"
             tone="deep"
           />
         </MobileRail>
@@ -518,7 +528,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
               {[
                 ['Toque 1', 'WhatsApp curto com CTA claro', '#4431A0'],
                 ['Toque 2', 'SMS de lembrete com senso de prazo', '#7D6CF1'],
-                ['Toque 3', 'WhatsApp explicativo ou acordo assistido', '#A99CF9'],
+                ['Toque 3', 'WhatsApp com clareza ou prova de confiança', '#A99CF9'],
                 ['Toque 4', 'E-mail detalhado ou voz para escalonamento', '#DCD7FF'],
               ].map(([step, text, color]) => (
                 <div
@@ -563,20 +573,15 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
     return <ScorePage kind="risk" activePeriod={activePeriod} />
   }
 
-  if (
-    activePage === 'objectives' ||
-    activePage === 'explanatory' ||
-    activePage === 'negotiable' ||
-    activePage === 'resistant'
-  ) {
+  if (activePage === 'confused' || activePage === 'evasive' || activePage === 'cautious') {
     const segment = segmentProfiles[activePage]
     const segmentStats = getSegmentStats(segment.stats, activePeriod)
 
     return (
       <>
-        <SpotlightCard
+      <SpotlightCard
           accent={segment.accent}
-          title="Cluster em foco"
+          title="Persona em foco"
           headline={`${segment.label} | ${segmentStats.share}% da carteira`}
           description={segment.summary}
           tags={segment.signals}
@@ -584,7 +589,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
 
         <MobileRail className="xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
           <MetricCard
-            label="Clientes no cluster"
+            label="Clientes no perfil"
             value={formatInteger(segmentStats.count)}
             detail="Casos ativos nesta janela"
             sparkline={segment.distribution.map((item) => item.value)}
@@ -596,15 +601,15 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
             tone="neutral"
           />
           <MetricCard
-            label="Ticket médio"
-            value={formatCurrency(segmentStats.averageTicket)}
-            detail="Valor médio para esse perfil"
+            label="Faixa típica da dívida"
+            value={segment.ticketRange}
+            detail={`Média atual em ${formatCurrency(segmentStats.averageTicket)}`}
             tone="neutral"
           />
           <MetricCard
-            label="Lift esperado"
-            value={formatPercent(segmentStats.expectedLift, 0)}
-            detail="Ganho ao aplicar abordagem ideal"
+            label="Atraso típico"
+            value={segment.delayRange}
+            detail={segment.tension}
             tone="deep"
           />
         </MobileRail>
@@ -613,7 +618,13 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
           <BarList title="Comportamento típico" subtitle={segment.typicalBehavior} items={segment.distribution} />
           <InsightList
             title="Ação ideal"
-            items={[segment.idealAction, ...segment.signals.map((item) => `Sinal predominante: ${item}`)]}
+            items={[
+              segment.idealAction,
+              `Faixa de dívida mais comum: ${segment.ticketRange}.`,
+              `Atraso mais recorrente: ${segment.delayRange}.`,
+              ...segment.signals.map((item) => `Sinal predominante: ${item}`),
+              segment.landingConnection,
+            ]}
             tone="deep"
           />
         </MobileRail>
@@ -625,13 +636,13 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
                 Mapa de segmentação
               </h3>
               <p className="mt-1 text-sm font-medium text-[#72779a]">
-                Todos os clusters em uma leitura única para reforçar a sensação de inteligência aplicada.
+                As 3 personas de cobrança mostram como a IA muda o próximo passo antes de repetir a mesma régua.
               </p>
             </div>
             <SectionBadge>Comparativo</SectionBadge>
           </div>
 
-          <MobileRail className="md:grid-cols-2 xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
+          <MobileRail className="md:grid-cols-2 xl:grid-cols-3" itemClassName="mobile-rail-item--compact">
             {Object.values(segmentProfiles).map((profile) => {
               const isActive = profile.id === activePage
               return (
@@ -651,7 +662,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
                       className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
                       style={{ backgroundColor: `${profile.accent}14`, color: profile.accent }}
                     >
-                      {profile.label.split(' ')[0]}
+                      {profile.delayRange}
                     </span>
                     <span className="font-['Manrope'] text-xl font-extrabold tracking-[-0.04em] text-[#17183f]">
                       {formatPercent(getSegmentStats(profile.stats, activePeriod).share, 0)}
@@ -659,6 +670,9 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
                   </div>
                   <p className="font-semibold text-[#17183f]">{profile.label}</p>
                   <p className="mt-2 text-sm font-medium leading-6 text-[#6d7392]">{profile.summary}</p>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#8a90af]">
+                    Faixa da dívida: {profile.ticketRange}
+                  </p>
                 </button>
               )
             })}
@@ -769,6 +783,152 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
           })}
         </MobileRail>
       </Surface>
+    </>
+  )
+}
+
+function NextActionsPage({ activePeriod }: { activePeriod: PeriodFilter }) {
+  const plan = getNextActionPlan(activePeriod)
+
+  return (
+    <>
+      <SpotlightCard
+        accent="#4431A0"
+        title="IA executiva"
+        headline={plan.heroTitle}
+        description={plan.heroSummary}
+        tags={plan.heroTags}
+      />
+
+      <MobileRail className="xl:grid-cols-4" itemClassName="mobile-rail-item--compact">
+        {plan.metrics.map((metric) => (
+          <MetricCard
+            key={metric.label}
+            label={metric.label}
+            value={metric.value}
+            detail={metric.detail}
+            tone={metric.tone}
+          />
+        ))}
+      </MobileRail>
+
+      <MobileRail className="xl:grid-cols-[1.08fr_0.92fr]" itemClassName="mobile-rail-item--wide">
+        <Surface>
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+                Ações recomendadas agora
+              </h3>
+              <p className="mt-1 text-sm font-medium text-[#72779a]">
+                A IA já propõe o próximo movimento para a operação, com motivo e impacto esperado.
+              </p>
+            </div>
+            <SectionBadge>Executar</SectionBadge>
+          </div>
+
+          <div className="space-y-4">
+            {plan.actions.map((action) => (
+              <div
+                key={action.title}
+                className="rounded-[24px] border border-[#e9ecf8] bg-[linear-gradient(180deg,#ffffff,#fafbff)] p-5 shadow-[0_12px_26px_rgba(17,29,71,0.04)]"
+              >
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                        style={{ backgroundColor: `${action.accent}14`, color: action.accent }}
+                      >
+                        {action.urgency}
+                      </span>
+                      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8a90af]">
+                        Próxima melhor ação
+                      </span>
+                    </div>
+                    <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+                      {action.title}
+                    </h3>
+                  </div>
+                  <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: action.accent }} />
+                </div>
+
+                <div className="space-y-3">
+                  <div className="rounded-2xl border border-[#edf0fb] bg-[#fafbff] px-4 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7f85a8]">Gatilho</p>
+                    <p className="mt-2 text-sm font-medium leading-6 text-[#606785]">{action.trigger}</p>
+                  </div>
+                  <div className="rounded-2xl border border-[#edf0fb] bg-white px-4 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7f85a8]">O que fazer</p>
+                    <p className="mt-2 text-sm font-medium leading-6 text-[#606785]">{action.recommendation}</p>
+                  </div>
+                  <div className="rounded-2xl border border-[#e6defc] bg-[#f7f4ff] px-4 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6f61d8]">
+                      Impacto esperado
+                    </p>
+                    <p className="mt-2 text-sm font-medium leading-6 text-[#5b5691]">{action.expectedImpact}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Surface>
+
+        <InsightList title="Leituras que puxam a ação" items={plan.connectedSignals} tone="deep" />
+      </MobileRail>
+
+      <MobileRail className="xl:grid-cols-[0.94fr_1.06fr]" itemClassName="mobile-rail-item--wide">
+        <Surface>
+          <div className="mb-6">
+            <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+              Melhorias da suíte
+            </h3>
+            <p className="mt-1 text-sm font-medium text-[#72779a]">
+              O produto fica mais forte quando a IA não só explica o problema, mas já organiza a resposta operacional.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              'Acoplar score + persona + canal para disparar a próxima ação automaticamente.',
+              'Exibir a razão da decisão em linguagem simples para comercial, marketing e cobrança operarem juntos.',
+              'Conectar a landing e o dashboard por amostras vivas, sem depender de narrativa separada.',
+            ].map((item, index) => (
+              <div key={item} className="rounded-[22px] border border-[#edf0fb] bg-[#fafbff] px-4 py-4">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f1eeff] font-semibold text-[#4431A0]">
+                  0{index + 1}
+                </div>
+                <p className="text-sm font-medium leading-7 text-[#606785]">{item}</p>
+              </div>
+            ))}
+          </div>
+        </Surface>
+
+        <Surface>
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+                Experimentos sugeridos
+              </h3>
+              <p className="mt-1 text-sm font-medium text-[#72779a]">
+                Testes rápidos para validar o que a IA já identificou como prioritário.
+              </p>
+            </div>
+            <SectionBadge>Teste</SectionBadge>
+          </div>
+
+          <div className="space-y-4">
+            {plan.experiments.map((experiment) => (
+              <div
+                key={experiment.title}
+                className="rounded-[24px] border border-[#eceffa] bg-[linear-gradient(180deg,#ffffff,#f9faff)] p-5"
+              >
+                <p className="font-semibold text-[#17183f]">{experiment.title}</p>
+                <p className="mt-3 text-sm font-medium leading-7 text-[#676e8d]">{experiment.copy}</p>
+              </div>
+            ))}
+          </div>
+        </Surface>
+      </MobileRail>
     </>
   )
 }

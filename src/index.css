@@ -99,6 +99,24 @@ img {
   animation: shimmerGradient 8s ease-in-out infinite;
 }
 
+.spotlight-card-gradient {
+  position: relative;
+  background: linear-gradient(145deg, #ffffff, rgba(244, 241, 255, 0.95));
+  animation: subtleShimmer 12s ease-in-out infinite;
+}
+
+.spotlight-card-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(68, 49, 160, 0.08), rgba(68, 49, 160, 0.02), rgba(68, 49, 160, 0.04));
+  background-size: 300% 300%;
+  opacity: 0;
+  animation: gradientPulse 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
 .animated-hero-line {
   background-image: linear-gradient(135deg, #352483 0%, #4431a0 50%, #7a68db 100%);
   background-size: 220% 220%;
@@ -117,6 +135,35 @@ img {
   color: transparent;
   filter: drop-shadow(0 0 10px rgba(111, 96, 227, 0.16));
   animation: landingSweep 3s linear infinite;
+}
+
+.sidebar-action-card {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(circle at top right, rgba(176, 160, 255, 0.34), transparent 34%),
+    linear-gradient(135deg, #2f1f7f 0%, #4431a0 52%, #6d5cf0 100%);
+  box-shadow:
+    0 18px 42px rgba(68, 49, 160, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.sidebar-action-card::before {
+  content: '';
+  position: absolute;
+  inset: -20% -40%;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.18) 40%, transparent 58%);
+  animation: actionCardSweep 6s linear infinite;
+}
+
+.sidebar-action-card::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
 }
 
 .grid-halo {
@@ -370,5 +417,45 @@ img {
   100% {
     background-position: -40% 50%;
     filter: drop-shadow(0 0 6px rgba(111, 96, 227, 0.1));
+  }
+}
+
+@keyframes actionCardSweep {
+  0% {
+    transform: translateX(-42%) rotate(8deg);
+    opacity: 0.18;
+  }
+
+  50% {
+    opacity: 0.34;
+  }
+
+  100% {
+    transform: translateX(42%) rotate(8deg);
+    opacity: 0.18;
+  }
+}
+
+@keyframes subtleShimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes gradientPulse {
+  0%,
+  100% {
+    opacity: 0;
+    background-position: 0% 50%;
+  }
+
+  50% {
+    opacity: 0.6;
+    background-position: 100% 50%;
   }
 }

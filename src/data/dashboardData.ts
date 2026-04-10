@@ -1,16 +1,16 @@
 ﻿export type PeriodKey = '30d' | '90d' | '180d' | '360d'
-export type SectionId = 'dashboard' | 'scores' | 'segmentation' | 'strategies'
+export type SectionId = 'nextActions' | 'dashboard' | 'scores' | 'segmentation' | 'strategies'
 export type PageId =
+  | 'nextActions'
   | 'overview'
   | 'demographics'
   | 'channels'
   | 'response'
   | 'payment'
   | 'risk'
-  | 'objectives'
-  | 'explanatory'
-  | 'negotiable'
-  | 'resistant'
+  | 'confused'
+  | 'evasive'
+  | 'cautious'
   | 'direct'
   | 'explanatoryStrategy'
   | 'negotiation'
@@ -79,6 +79,10 @@ export interface SegmentProfile {
   summary: string
   typicalBehavior: string
   idealAction: string
+  ticketRange: string
+  delayRange: string
+  tension: string
+  landingConnection: string
   stats: Record<
     PeriodKey,
     {
@@ -90,6 +94,37 @@ export interface SegmentProfile {
   >
   distribution: BarPoint[]
   signals: string[]
+}
+
+export interface NextActionMetric {
+  label: string
+  value: string
+  detail: string
+  tone: 'primary' | 'neutral' | 'deep'
+}
+
+export interface NextActionItem {
+  title: string
+  trigger: string
+  recommendation: string
+  expectedImpact: string
+  urgency: 'Agora' | 'Esta semana' | 'Monitorar'
+  accent: string
+}
+
+export interface NextActionExperiment {
+  title: string
+  copy: string
+}
+
+export interface NextActionSnapshot {
+  heroTitle: string
+  heroSummary: string
+  heroTags: string[]
+  metrics: NextActionMetric[]
+  actions: NextActionItem[]
+  experiments: NextActionExperiment[]
+  connectedSignals: string[]
 }
 
 export interface StrategyProfile {
@@ -121,6 +156,11 @@ export const periodOptions: { id: PeriodKey | 'all'; label: string }[] = [
 
 export const navigation: NavigationGroup[] = [
   {
+    id: 'nextActions',
+    label: 'Próximas ações',
+    pages: [{ id: 'nextActions', label: 'Próxima melhor ação' }],
+  },
+  {
     id: 'dashboard',
     label: 'Dashboard geral',
     pages: [
@@ -142,10 +182,9 @@ export const navigation: NavigationGroup[] = [
     id: 'segmentation',
     label: 'Segmentação',
     pages: [
-      { id: 'objectives', label: 'Objetivos' },
-      { id: 'explanatory', label: 'Explicativos' },
-      { id: 'negotiable', label: 'Negociáveis' },
-      { id: 'resistant', label: 'Resistentes' },
+      { id: 'confused', label: 'Confusa' },
+      { id: 'evasive', label: 'Evasiva' },
+      { id: 'cautious', label: 'Receosa' },
     ],
   },
   {
@@ -161,6 +200,13 @@ export const navigation: NavigationGroup[] = [
 ]
 
 export const pageMeta: Record<PageId, PageMeta> = {
+  nextActions: {
+    section: 'nextActions',
+    title: 'Próxima melhor ação',
+    eyebrow: 'Descubra qual é a melhor ação pra tomar',
+    description:
+      'Camada acionável que cruza inadimplência, score, canal e persona para dizer o que a operação deve fazer agora.',
+  },
   overview: {
     section: 'dashboard',
     title: 'Visão geral da carteira',
@@ -203,33 +249,26 @@ export const pageMeta: Record<PageId, PageMeta> = {
     description:
       'Sinaliza clientes com alta resistência, risco de churn e deterioração acelerada da carteira.',
   },
-  objectives: {
+  confused: {
     section: 'segmentation',
-    title: 'Objetivos e resolutivos',
-    eyebrow: 'Cluster comportamental',
+    title: 'Persona confusa',
+    eyebrow: 'Persona comportamental',
     description:
-      'Clientes que entendem rápido, valorizam objetividade e tendem a resolver o débito sem grande fricção.',
+      'Clientes que ainda não entenderam bem a origem da cobrança, o valor ou o caminho de pagamento e pedem explicação guiada.',
   },
-  explanatory: {
+  evasive: {
     section: 'segmentation',
-    title: 'Precisam de explicação',
-    eyebrow: 'Cluster comportamental',
+    title: 'Persona evasiva',
+    eyebrow: 'Persona comportamental',
     description:
-      'Perfis que reagem melhor quando recebem contexto, decomposição da dívida e clareza sobre consequências.',
+      'Perfis que conhecem a dívida, mas evitam o contato por desgaste anterior, atrito com a empresa ou baixa disposição para reabrir conversa.',
   },
-  negotiable: {
+  cautious: {
     section: 'segmentation',
-    title: 'Negociáveis',
-    eyebrow: 'Cluster comportamental',
+    title: 'Persona receosa',
+    eyebrow: 'Persona comportamental',
     description:
-      'Grupo sensível a parcelamento, prazo e flexibilidade, com alto ganho quando a abordagem é calibrada.',
-  },
-  resistant: {
-    section: 'segmentation',
-    title: 'Resistentes',
-    eyebrow: 'Cluster comportamental',
-    description:
-      'Clientes com baixa resposta, maior atraso e necessidade de trilha mais firme ou próxima ação diferente.',
+      'Clientes que até querem resolver, mas precisam de prova de confiança para acreditar que a cobrança e o link são legítimos.',
   },
   direct: {
     section: 'strategies',
@@ -250,7 +289,7 @@ export const pageMeta: Record<PageId, PageMeta> = {
     title: 'Negociação assistida',
     eyebrow: 'Estratégia recomendada',
     description:
-      'Combina simulação de parcelas, ancoragem de acordo e timing ideal para destravar clientes negociáveis.',
+      'Combina simulação de parcelas, ancoragem de acordo e timing ideal para destravar clientes receosos ou evasivos com potencial real de conversão.',
   },
   firm: {
     section: 'strategies',
@@ -283,7 +322,7 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     channels: [
       { label: 'WhatsApp', value: 48, color: '#4431A0', note: 'Maior taxa de resposta' },
       { label: 'SMS', value: 19, color: '#6B5AE0', note: 'Acelera clientes de atraso curto' },
-      { label: 'E-mail', value: 17, color: '#9186F5', note: 'Bom para perfil explicativo' },
+      { label: 'E-mail', value: 17, color: '#9186F5', note: 'Bom para personas que pedem mais contexto' },
       { label: 'Voz', value: 16, color: '#D9D4FF', note: 'Usado em escalonamento' },
     ],
     gender: [
@@ -301,11 +340,11 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     highlights: [
       '84% da carteira ativa já passou por leitura comportamental.',
       'WhatsApp converte 1,8x mais rápido que e-mail nos atrasos de até 15 dias.',
-      'Faixa 35-44 concentra o maior saldo em aberto e a melhor resposta a mensagens objetivas.',
+      'Faixa 35-44 concentra o maior saldo em aberto e responde melhor quando a mensagem reduz dúvida logo no início.',
     ],
     alerts: [
       '317 clientes migraram de atraso curto para risco elevado nos últimos 10 dias.',
-      'Perfis resistentes cresceram 1,2 p.p. na última semana da janela.',
+      'Perfis evasivos cresceram 1,2 p.p. na última semana da janela.',
     ],
   },
   '90d': {
@@ -328,7 +367,7 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     ],
     channels: [
       { label: 'WhatsApp', value: 44, color: '#4431A0', note: 'Sustenta volume e velocidade' },
-      { label: 'E-mail', value: 21, color: '#6B5AE0', note: 'Importante em explicativos' },
+      { label: 'E-mail', value: 21, color: '#6B5AE0', note: 'Importante quando a persona pede mais clareza' },
       { label: 'SMS', value: 18, color: '#9186F5', note: 'Reforço de urgência' },
       { label: 'Voz', value: 17, color: '#D9D4FF', note: 'Escalonamento final' },
     ],
@@ -346,12 +385,12 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     ],
     highlights: [
       'IA cobriu 96,7% da carteira elegível com classificação e próxima melhor ação.',
-      'Clientes com atraso entre 16 e 30 dias tiveram maior ganho com cadência explicativa.',
+      'Clientes com atraso entre 16 e 30 dias tiveram maior ganho com cadência de clareza e prova de confiança.',
       'A combinação WhatsApp + SMS recuperou 22% mais que canal único nessa janela.',
     ],
     alerts: [
       'Alta concentração de ticket elevado na faixa 45-54 exige ritmo de contato mais fino.',
-      'Cresceu a sensibilidade a parcelamento em perfis negociáveis de ticket médio.',
+      'Cresceu a sensibilidade a acordo em perfis evasivos de ticket médio.',
     ],
   },
   '180d': {
@@ -393,7 +432,7 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     highlights: [
       'A régua adaptativa preservou estabilidade mesmo com expansão de 34% do saldo em aberto.',
       'Ticket alto se concentra em jornadas longas com necessidade de negociação assistida.',
-      'Clusters explicativos e resistentes somam mais da metade do valor total em cobrança.',
+      'Personas evasiva e confusa somam mais da metade do valor total em cobrança.',
     ],
     alerts: [
       'Resistência elevada cresce de forma consistente após 45 dias de atraso.',
@@ -443,7 +482,7 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     ],
     alerts: [
       'A pressão em jornadas longas elevou a necessidade de voz e e-mail em tickets de maior valor.',
-      'Casos resistentes cresceram ao longo do ano e pedem mais espaço para cadências firmes.',
+      'Casos evasivos cresceram ao longo do ano e pedem mais espaço para cadências firmes e troca de canal.',
     ],
   },
 }
@@ -467,7 +506,7 @@ export const responseScores: Record<PeriodKey, ScoreSnapshot> = {
     ],
     insights: [
       'Resposta acima de 80 concentra clientes com atraso até 14 dias e ticket médio de R$ 1,9 mil.',
-      'Mensagens enviadas entre 9h e 11h elevaram o score em 6 pontos para o cluster objetivo.',
+      'Mensagens enviadas entre 9h e 11h elevaram o score em 6 pontos para a persona confusa.',
       'Quando a IA muda o canal no terceiro toque, a recuperação sobe sem pressionar a resistência.',
     ],
     highlights: [
@@ -493,7 +532,7 @@ export const responseScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: '81-100', value: 25, color: '#4431A0' },
     ],
     insights: [
-      'O score segue forte, mas cai em jornadas acima de 30 dias sem reforço explicativo.',
+      'O score segue forte, mas cai em jornadas acima de 30 dias sem reforço de clareza e confiança.',
       'A combinação de assunto claro e CTA reduz tempo de resposta em carteiras B2B.',
       'Perfis 45+ reagem melhor a mensagens com menos urgência e mais previsibilidade.',
     ],
@@ -522,7 +561,7 @@ export const responseScores: Record<PeriodKey, ScoreSnapshot> = {
     insights: [
       'A resposta ainda melhora ao longo do semestre, mas o ganho marginal cai após 45 dias.',
       'Carteiras antigas exigem rotas de canal mais sofisticadas e menos repetição de abordagem.',
-      'Clientes resistentes puxam a dispersão do score e pedem priorização operacional.',
+      'Clientes evasivos puxam a dispersão do score e pedem priorização operacional.',
     ],
     highlights: [
       { label: 'Resposta média', value: '74/100', tone: 'neutral' },
@@ -576,7 +615,7 @@ export const paymentScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: 'Alta', value: 22, color: '#4431A0' },
     ],
     insights: [
-      'Pagamento acelera quando há proposta de parcelamento já no segundo toque para clientes negociáveis.',
+      'Pagamento acelera quando há proposta de acordo já no segundo toque para clientes evasivos com abertura comercial.',
       'O ticket entre R$ 1 mil e R$ 3 mil apresenta a melhor relação entre resposta e liquidação.',
       'A diferença entre score de resposta e score de pagamento mostra espaço para uma régua menos genérica.',
     ],
@@ -602,7 +641,7 @@ export const paymentScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: 'Alta', value: 19, color: '#4431A0' },
     ],
     insights: [
-      'Perfis explicativos melhoram o score quando o valor é decomposto e os próximos passos ficam claros.',
+      'Personas confusas melhoram o score quando o valor é decomposto e os próximos passos ficam claros.',
       'A janela de maior fechamento está entre o terceiro e o quinto contato com CTA explícito.',
       'Negociação assistida supera desconto linear em tíquetes mais altos.',
     ],
@@ -634,7 +673,7 @@ export const paymentScores: Record<PeriodKey, ScoreSnapshot> = {
     ],
     highlights: [
       { label: 'Score médio', value: '68/100', tone: 'neutral' },
-      { label: 'Potencial negociável', value: '46%', tone: 'up' },
+      { label: 'Potencial de acordo', value: '46%', tone: 'up' },
       { label: 'Alta inadimplência', value: '18%', tone: 'down' },
     ],
   },
@@ -660,7 +699,7 @@ export const paymentScores: Record<PeriodKey, ScoreSnapshot> = {
     ],
     highlights: [
       { label: 'Score médio', value: '64/100', tone: 'neutral' },
-      { label: 'Potencial negociável', value: '52%', tone: 'up' },
+      { label: 'Potencial de acordo', value: '52%', tone: 'up' },
       { label: 'Alta inadimplência', value: '21%', tone: 'down' },
     ],
   },
@@ -709,7 +748,7 @@ export const riskScores: Record<PeriodKey, ScoreSnapshot> = {
       { label: 'Crítico', value: 10, color: '#4431A0' },
     ],
     insights: [
-      'Perfis resistentes cresceram junto com o valor médio das dívidas em atraso.',
+      'Perfis evasivos cresceram junto com o valor médio das dívidas em atraso.',
       'O risco sobe mais rápido quando a régua repete o mesmo CTA em três contatos seguidos.',
       'Os casos críticos respondem melhor após troca de canal acompanhada de linguagem mais firme.',
     ],
@@ -774,88 +813,390 @@ export const riskScores: Record<PeriodKey, ScoreSnapshot> = {
 }
 
 export const segmentProfiles: Record<
-  Extract<PageId, 'objectives' | 'explanatory' | 'negotiable' | 'resistant'>,
+  Extract<PageId, 'confused' | 'evasive' | 'cautious'>,
   SegmentProfile
 > = {
-  objectives: {
-    id: 'objectives',
-    label: 'Objetivos e resolutivos',
+  confused: {
+    id: 'confused',
+    label: 'Confusa',
     accent: '#4431A0',
-    summary: 'Respondem com rapidez e resolvem quando a mensagem é curta, clara e prática.',
-    typicalBehavior: 'Baixa fricção, boa leitura de CTA e maior velocidade até o pagamento.',
-    idealAction: 'Contato enxuto, link direto de pagamento e lembrete de consequência positiva.',
+    summary: 'Quer entender de onde vem a cobrança, por que está sendo acionada e como pode pagar sem se perder no processo.',
+    typicalBehavior: 'Lê a mensagem, mas trava quando falta contexto, decomposição do valor ou passo a passo muito claro.',
+    idealAction: 'Abrir com contexto simples, detalhar origem da cobrança e guiar o próximo passo com CTA único.',
+    ticketRange: 'R$ 4 mil a R$ 5 mil',
+    delayRange: '10 a 20 dias',
+    tension: 'Dúvida sobre origem, valor e caminho de pagamento.',
+    landingConnection: 'Amostras vivas conectadas à landing ajudam a testar roteiro de clareza e decomposição do valor.',
     stats: {
-      '30d': { count: 1360, share: 26, averageTicket: 1890, expectedLift: 18 },
-      '90d': { count: 1712, share: 25, averageTicket: 2140, expectedLift: 17 },
-      '180d': { count: 2265, share: 25, averageTicket: 2410, expectedLift: 16 },
-      '360d': { count: 2794, share: 24, averageTicket: 2580, expectedLift: 15 },
+      '30d': { count: 1720, share: 33, averageTicket: 4280, expectedLift: 22 },
+      '90d': { count: 2238, share: 33, averageTicket: 4460, expectedLift: 24 },
+      '180d': { count: 2982, share: 32, averageTicket: 4680, expectedLift: 25 },
+      '360d': { count: 3474, share: 31, averageTicket: 4920, expectedLift: 26 },
     },
     distribution: [
-      { label: 'Resposta alta', value: 82, color: '#4431A0' },
-      { label: 'Pagamento até 7 dias', value: 44, color: '#8B7CF8' },
-      { label: 'Sensível a urgência', value: 31, color: '#D8D3FF' },
+      { label: 'Engaja quando há contexto', value: 83, color: '#4431A0' },
+      { label: 'Pede decomposição do valor', value: 61, color: '#8B7CF8' },
+      { label: 'Converte após passo a passo', value: 47, color: '#D8D3FF' },
     ],
-    signals: ['Preferem objetividade', 'Aceitam CTA imediato', 'Baixa necessidade de contexto'],
+    signals: ['Pergunta de onde vem a dívida', 'Precisa de explicação simples', 'Responde melhor a CTA guiado'],
   },
-  explanatory: {
-    id: 'explanatory',
-    label: 'Precisam de explicação',
+  evasive: {
+    id: 'evasive',
+    label: 'Evasiva',
     accent: '#5A47CF',
-    summary: 'Precisam entender o porquê, o valor e o impacto para avançar com segurança.',
-    typicalBehavior: 'Leem mais, clicam em detalhes e respondem melhor quando há transparência.',
-    idealAction: 'Mensagem com decomposição da dívida, prazo, contexto e próximo passo claro.',
+    summary: 'Sabe que existe uma pendência, mas evita contato por trauma anterior, fricção com a empresa ou desgaste relacional.',
+    typicalBehavior: 'Ignora os primeiros toques, posterga resposta e melhora quando a régua muda canal e reduz repetição.',
+    idealAction: 'Trocar o canal, reconhecer o atrito com linguagem adulta e oferecer reentrada com proposta objetiva.',
+    ticketRange: 'R$ 6 mil a R$ 15 mil',
+    delayRange: '50 a 70 dias',
+    tension: 'Evita contato por atrito prévio e baixa tolerância a mensagens repetidas.',
+    landingConnection: 'Os exemplos vivos sincronizados com a landing ajudam a validar os gatilhos de reentrada e desgaste.',
     stats: {
-      '30d': { count: 1265, share: 24, averageTicket: 2240, expectedLift: 21 },
-      '90d': { count: 1685, share: 25, averageTicket: 2480, expectedLift: 23 },
-      '180d': { count: 2380, share: 26, averageTicket: 2780, expectedLift: 24 },
-      '360d': { count: 3012, share: 27, averageTicket: 3120, expectedLift: 25 },
+      '30d': { count: 1840, share: 35, averageTicket: 9180, expectedLift: 18 },
+      '90d': { count: 2445, share: 36, averageTicket: 9620, expectedLift: 20 },
+      '180d': { count: 3360, share: 37, averageTicket: 10140, expectedLift: 22 },
+      '360d': { count: 4251, share: 38, averageTicket: 10880, expectedLift: 24 },
     },
     distribution: [
-      { label: 'Engaja com contexto', value: 79, color: '#5A47CF' },
-      { label: 'Pagamento após esclarecimento', value: 39, color: '#A99CF9' },
-      { label: 'Sensível a confiança', value: 52, color: '#E4E0FF' },
+      { label: 'Exige mudança de canal', value: 78, color: '#5A47CF' },
+      { label: 'Reentra após reconhecimento de atrito', value: 49, color: '#A99CF9' },
+      { label: 'Satura com repetição de CTA', value: 66, color: '#E4E0FF' },
     ],
-    signals: ['Pedem clareza', 'Precisam confiar', 'Respondem melhor a detalhamento'],
+    signals: ['Evita responder no WhatsApp', 'Melhora com voz ou canal alternativo', 'Precisa de reentrada sem pressão cega'],
   },
-  negotiable: {
-    id: 'negotiable',
-    label: 'Negociáveis',
+  cautious: {
+    id: 'cautious',
+    label: 'Receosa',
     accent: '#7D6CF1',
-    summary: 'Têm intenção de resolver, mas dependem de flexibilidade para converter.',
-    typicalBehavior: 'Questionam parcelas, vencimento e desconto; respondem bem a simulações.',
-    idealAction: 'Oferecer acordo assistido com cenários simples e urgência moderada.',
+    summary: 'Quer resolver, mas trava quando não enxerga prova de legitimidade, segurança do link e confiança na abordagem.',
+    typicalBehavior: 'Pergunta se é golpe, valida domínio, compara mensagem com histórico e só avança quando sente proteção.',
+    idealAction: 'Começar com prova de legitimidade, assinatura da marca, domínio validado e CTA de segurança antes do pagamento.',
+    ticketRange: 'R$ 1,5 mil a R$ 2,5 mil',
+    delayRange: '5 a 15 dias',
+    tension: 'Medo de golpe e desconfiança sobre a autenticidade da cobrança.',
+    landingConnection: 'Jaqueline, Gabriela e Maurício aparecem como amostras sincronizadas para mostrar continuidade com a landing.',
     stats: {
-      '30d': { count: 1520, share: 29, averageTicket: 2670, expectedLift: 27 },
-      '90d': { count: 1954, share: 29, averageTicket: 3010, expectedLift: 29 },
-      '180d': { count: 2617, share: 29, averageTicket: 3470, expectedLift: 31 },
-      '360d': { count: 3368, share: 31, averageTicket: 3920, expectedLift: 33 },
+      '30d': { count: 1680, share: 32, averageTicket: 1960, expectedLift: 26 },
+      '90d': { count: 2107, share: 31, averageTicket: 2080, expectedLift: 28 },
+      '180d': { count: 2728, share: 30, averageTicket: 2190, expectedLift: 29 },
+      '360d': { count: 3479, share: 31, averageTicket: 2340, expectedLift: 31 },
     },
     distribution: [
-      { label: 'Abertura a parcelamento', value: 84, color: '#7D6CF1' },
-      { label: 'Fechamento com simulação', value: 46, color: '#BEB5FF' },
-      { label: 'Sensível a desconto', value: 33, color: '#E5E1FF' },
+      { label: 'Valida domínio antes de clicar', value: 81, color: '#7D6CF1' },
+      { label: 'Converte após prova de segurança', value: 58, color: '#BEB5FF' },
+      { label: 'Reage a assinatura de marca', value: 62, color: '#E5E1FF' },
     ],
-    signals: ['Querem flexibilidade', 'Compararam opções', 'Alta resposta à oferta assistida'],
+    signals: ['Pergunta se o link é oficial', 'Confia quando vê prova de marca', 'Responde melhor a proteção e transparência'],
   },
-  resistant: {
-    id: 'resistant',
-    label: 'Resistentes',
-    accent: '#1D255A',
-    summary: 'Exigem mudança de abordagem, canal ou escalonamento para evitar erosão da carteira.',
-    typicalBehavior: 'Baixa resposta, maior atraso e pouca tolerância a mensagens repetitivas.',
-    idealAction: 'Cadência mais firme com mudança de canal, reforço de consequência e próxima ação distinta.',
-    stats: {
-      '30d': { count: 1095, share: 21, averageTicket: 3140, expectedLift: 14 },
-      '90d': { count: 1459, share: 21, averageTicket: 3520, expectedLift: 15 },
-      '180d': { count: 1858, share: 20, averageTicket: 3960, expectedLift: 16 },
-      '360d': { count: 2241, share: 18, averageTicket: 4380, expectedLift: 17 },
-    },
-    distribution: [
-      { label: 'Não resposta digital', value: 73, color: '#1D255A' },
-      { label: 'Mudança de canal necessária', value: 55, color: '#6D77C7' },
-      { label: 'Escalonamento recomendado', value: 28, color: '#D8DDF9' },
+}
+
+export const nextActionPlansByPeriod: Record<PeriodKey | 'all', NextActionSnapshot> = {
+  '30d': {
+    heroTitle: 'Quatro movimentos já podem reduzir a fricção da carteira curta.',
+    heroSummary:
+      'A IA leu aumento de inadimplência leve, bons sinais em WhatsApp e insegurança crescente em perfis receosos. A próxima melhor ação é ajustar clareza e confiança antes de escalar pressão.',
+    heroTags: ['Próximas ações'],
+    metrics: [
+      { label: 'Frentes priorizadas', value: '4', detail: 'Ações acionáveis agora', tone: 'primary' },
+      { label: 'Persona crítica', value: 'Receosa', detail: 'Mais sensível a prova de legitimidade', tone: 'deep' },
+      { label: 'Canal líder', value: 'WhatsApp', detail: 'Ainda sustenta a melhor resposta', tone: 'neutral' },
+      { label: 'Janela dominante', value: '5 a 20 dias', detail: 'Onde o ajuste tem ganho mais rápido', tone: 'neutral' },
     ],
-    signals: ['Reagem a mudança de canal', 'Tolerância baixa à repetição', 'Pedem próxima ação diferente'],
+    actions: [
+      {
+        title: 'Reforçar prova de legitimidade nas cobranças iniciais',
+        trigger: 'Receosos validam o link antes de clicar e estão travando pagamentos de baixo ticket.',
+        recommendation: 'Inserir assinatura de marca, domínio oficial e frase de segurança já no primeiro toque digital.',
+        expectedImpact: 'Reduz objeção de golpe e aumenta clique qualificado nas primeiras 24h.',
+        urgency: 'Agora',
+        accent: '#7D6CF1',
+      },
+      {
+        title: 'Desmembrar a cobrança para perfis confusos',
+        trigger: 'Boa parte da carteira curta ainda pergunta de onde veio o valor e como pagar.',
+        recommendation: 'Adicionar decomposição simples da dívida e CTA guiado em uma única linha de ação.',
+        expectedImpact: 'Eleva compreensão e evita abandono antes do pagamento.',
+        urgency: 'Agora',
+        accent: '#4431A0',
+      },
+      {
+        title: 'Segurar voz e preservar WhatsApp para atraso curto',
+        trigger: 'O canal principal ainda performa bem e escalonamento cedo reduz eficiência.',
+        recommendation: 'Manter digital como primeiro eixo e só mudar canal quando houver dois sinais reais de fricção.',
+        expectedImpact: 'Preserva velocidade sem elevar custo operacional.',
+        urgency: 'Esta semana',
+        accent: '#5A47CF',
+      },
+      {
+        title: 'Monitorar primeiros sinais de evasão',
+        trigger: 'Casos com histórico de atrito começam a sumir após o segundo toque repetido.',
+        recommendation: 'Marcar fuga leve e preparar reentrada com linguagem menos genérica.',
+        expectedImpact: 'Evita que a carteira curta migre cedo para risco desnecessário.',
+        urgency: 'Monitorar',
+        accent: '#1D255A',
+      },
+    ],
+    experiments: [
+      { title: 'Teste A/B de prova de segurança', copy: 'Comparar CTA com e sem frase de legitimidade no primeiro toque receoso.' },
+      { title: 'Micro-roteiro de clareza', copy: 'Testar versão com “origem + valor + como pagar” para personas confusas.' },
+    ],
+    connectedSignals: [
+      'A IA já saiu do modo “só relatório” e está priorizando o que deve ser ajustado agora.',
+      'Os exemplos vivos sincronizados com a landing ajudam a validar clareza, medo de golpe e fuga de contato.',
+      'O ganho mais rápido está em reduzir dúvida antes de aumentar pressão.',
+    ],
+  },
+  '90d': {
+    heroTitle: 'A carteira trimestral pede ajuste de canal, confiança e reentrada.',
+    heroSummary:
+      'Com inadimplência em 8,6% e crescimento dos casos de risco, a IA indica menos repetição de CTA e mais decisões por persona. O foco agora é não deixar WhatsApp carregar sozinho jornadas que já precisam de mudança.',
+    heroTags: ['Próximas ações'],
+    metrics: [
+      { label: 'Frentes priorizadas', value: '5', detail: 'Ações com impacto imediato', tone: 'primary' },
+      { label: 'Maior alerta', value: 'Evasiva', detail: 'Exige reentrada e troca de canal', tone: 'deep' },
+      { label: 'Risco em alta', value: '514 casos', detail: 'Clientes já pedem ação diferente', tone: 'neutral' },
+      { label: 'Canal a revisar', value: 'WhatsApp', detail: 'Perde força quando repete CTA', tone: 'neutral' },
+    ],
+    actions: [
+      {
+        title: 'Migrar evasivos para voz assistida e e-mail de reabertura',
+        trigger: 'Perfis evasivos estão acumulando 50 a 70 dias de atraso e ignorando cadência digital repetitiva.',
+        recommendation: 'Trocar o terceiro toque por voz assistida ou e-mail com reconhecimento de atrito e proposta objetiva.',
+        expectedImpact: 'Recupera diálogo em casos que já não respondem ao canal dominante.',
+        urgency: 'Agora',
+        accent: '#5A47CF',
+      },
+      {
+        title: 'Criar trilha de confiança antes da cobrança para receosos',
+        trigger: 'Baixo ticket continua travando quando falta legitimidade explícita do contato.',
+        recommendation: 'Abrir a jornada com prova de marca e só depois exibir link ou instrução de pagamento.',
+        expectedImpact: 'Aumenta clique e pagamento sem elevar pressão comercial.',
+        urgency: 'Agora',
+        accent: '#7D6CF1',
+      },
+      {
+        title: 'Descer o nível de abstração para personas confusas',
+        trigger: 'Mensagens muito genéricas fazem a pessoa voltar para perguntas básicas.',
+        recommendation: 'Trocar mensagens amplas por roteiros com origem, valor, parcela possível e passo seguinte.',
+        expectedImpact: 'Acelera entendimento e reduz atrito logo no início da conversa.',
+        urgency: 'Esta semana',
+        accent: '#4431A0',
+      },
+      {
+        title: 'Marcar repetição improdutiva como evento de risco',
+        trigger: 'O score de risco sobe quando o mesmo CTA é repetido por três contatos seguidos.',
+        recommendation: 'Usar a terceira tentativa como gatilho de mudança de canal ou mudança de argumento.',
+        expectedImpact: 'Diminui erosão do potencial de recuperação.',
+        urgency: 'Esta semana',
+        accent: '#1D255A',
+      },
+      {
+        title: 'Monitorar concentração de atraso em 45-54 anos',
+        trigger: 'A faixa 45-54 concentra saldo alto e responde pior quando a régua acelera demais.',
+        recommendation: 'Aplicar cadência mais previsível e menos urgente para esse recorte.',
+        expectedImpact: 'Melhora resposta sem criar resistência desnecessária.',
+        urgency: 'Monitorar',
+        accent: '#6D77C7',
+      },
+    ],
+    experiments: [
+      { title: 'Reentrada com reconhecimento de atrito', copy: 'Comparar abertura neutra versus abertura que admite desgaste anterior em evasivos.' },
+      { title: 'CTA de segurança progressiva', copy: 'Testar fluxo em duas etapas para receosos antes de expor link final.' },
+    ],
+    connectedSignals: [
+      'A decisão recomendada muda por persona, não por média da carteira.',
+      'O dashboard agora já entrega o próximo movimento esperado pelo time comercial.',
+      'As amostras vivas que aparecem na narrativa também sustentam a coerência com a landing.',
+    ],
+  },
+  '180d': {
+    heroTitle: 'Semestre pede menos insistência cega e mais roteamento por valor e confiança.',
+    heroSummary:
+      'Na janela de 180 dias, a IA vê crescimento consistente de risco e alongamento de jornada. O próximo passo é separar melhor quem precisa de explicação, quem precisa de reentrada e quem precisa de prova de segurança.',
+    heroTags: ['Próximas ações'],
+    metrics: [
+      { label: 'Frentes priorizadas', value: '5', detail: 'Ações com impacto estrutural', tone: 'primary' },
+      { label: 'Maior ticket', value: 'Evasiva', detail: 'Valor alto e atraso longo', tone: 'deep' },
+      { label: 'Pressão de risco', value: '688 casos', detail: 'Clientes em alto risco', tone: 'neutral' },
+      { label: 'Ganho mais limpo', value: 'Receosa', detail: 'Confiança ainda converte rápido', tone: 'neutral' },
+    ],
+    actions: [
+      {
+        title: 'Escalonar evasivos por valor e histórico de atrito',
+        trigger: 'Evasivos concentram tíquete alto e pouca tolerância a toque digital repetido.',
+        recommendation: 'Separar evasivos com histórico comercial ruim e enviar para trilha humana ou voz com proposta objetiva.',
+        expectedImpact: 'Recupera valor alto antes que a janela piore.',
+        urgency: 'Agora',
+        accent: '#1D255A',
+      },
+      {
+        title: 'Formalizar bloco fixo de legitimidade para receosos',
+        trigger: 'Mesmo com atraso menor, receosos seguem bloqueando avanço quando a confiança é baixa.',
+        recommendation: 'Padronizar prova de legitimidade no topo de todas as jornadas digitais sensíveis.',
+        expectedImpact: 'Reduz dúvida e preserva conversão em tíquete baixo e médio.',
+        urgency: 'Agora',
+        accent: '#7D6CF1',
+      },
+      {
+        title: 'Reescrever trilha confusa para linguagem operacional',
+        trigger: 'Perfis confusos seguem travando quando a mensagem fala em abstração e não em passo concreto.',
+        recommendation: 'Transformar cobrança em instrução direta: origem, valor, prazo, ação e suporte.',
+        expectedImpact: 'Encurta tempo até resposta útil.',
+        urgency: 'Esta semana',
+        accent: '#4431A0',
+      },
+      {
+        title: 'Usar score para impedir repetição improdutiva',
+        trigger: 'Casos de risco pioram quando a régua insiste sem variar argumento ou canal.',
+        recommendation: 'Criar trava automática para trocar linguagem ou canal após sinal de queda de resposta.',
+        expectedImpact: 'Preserva recuperabilidade e reduz desperdício operacional.',
+        urgency: 'Esta semana',
+        accent: '#5A47CF',
+      },
+      {
+        title: 'Monitorar concentração em faixas 45-54 e 55+',
+        trigger: 'A dívida longa com valor mais alto fica mais densa nesses recortes.',
+        recommendation: 'Cruzar faixa etária com persona antes de definir cadência final.',
+        expectedImpact: 'Gera operação menos genérica e mais segura.',
+        urgency: 'Monitorar',
+        accent: '#6D77C7',
+      },
+    ],
+    experiments: [
+      { title: 'Fila humana seletiva', copy: 'Testar escalonamento manual apenas para evasivos de alto ticket e risco crescente.' },
+      { title: 'Template de legitimidade persistente', copy: 'Comparar prova de segurança fixa versus contextualizada ao canal.' },
+    ],
+    connectedSignals: [
+      'A IA passa a decidir com base em fricção real e não só em score médio.',
+      'O semestre mostra que clareza, reentrada e confiança precisam operar juntas.',
+      'Os nomes usados na narrativa da landing agora também amarram a leitura de persona aqui dentro.',
+    ],
+  },
+  '360d': {
+    heroTitle: 'Na visão anual, a próxima melhor ação é proteger recuperabilidade antes do desgaste total.',
+    heroSummary:
+      'A carteira anual amplia valor, risco e cansaço operacional. A IA recomenda parar a repetição, elevar inteligência de canal e usar persona como gatilho de decisão antes que o caso escale de vez.',
+    heroTags: ['Próximas ações'],
+    metrics: [
+      { label: 'Frentes priorizadas', value: '5', detail: 'Ações de preservação da carteira', tone: 'primary' },
+      { label: 'Risco máximo', value: '842 casos', detail: 'Casos em alto risco', tone: 'deep' },
+      { label: 'Persona mais cara', value: 'Evasiva', detail: 'Tíquete alto e baixa resposta', tone: 'neutral' },
+      { label: 'Janela sensível', value: '50+ dias', detail: 'Onde repetir custa mais caro', tone: 'neutral' },
+    ],
+    actions: [
+      {
+        title: 'Interromper repetição improdutiva em evasivos anuais',
+        trigger: 'A carteira longa aumenta o desgaste e piora a chance de reentrada quando a régua insiste no mesmo formato.',
+        recommendation: 'Usar mudança de canal como padrão após queda de resposta e disparar trilha humana para alto valor.',
+        expectedImpact: 'Segura perda de recuperabilidade em casos caros.',
+        urgency: 'Agora',
+        accent: '#1D255A',
+      },
+      {
+        title: 'Ancorar confiança em toda cobrança sensível',
+        trigger: 'Receosos continuam reagindo ao medo de golpe, mesmo na visão anual.',
+        recommendation: 'Padronizar elementos de legitimidade em todos os toques, inclusive nos de reativação.',
+        expectedImpact: 'Evita bloqueio emocional em dívidas que ainda são pagáveis.',
+        urgency: 'Agora',
+        accent: '#7D6CF1',
+      },
+      {
+        title: 'Redesenhar a primeira mensagem para confusos',
+        trigger: 'Sem clareza, a persona confusa adiciona ruído e atrasa o começo da conversa.',
+        recommendation: 'Começar com contexto operacional e CTA didático, reduzindo qualquer ambiguidade.',
+        expectedImpact: 'Acelera resposta útil em jornadas que ainda têm espaço para recuperação.',
+        urgency: 'Esta semana',
+        accent: '#4431A0',
+      },
+      {
+        title: 'Usar scores como gatilho de reordenação, não só de leitura',
+        trigger: 'O risco cresce continuamente ao longo do ano e não pode virar só relatório.',
+        recommendation: 'Quando risco e evasão sobem juntos, mover o caso automaticamente para trilha de ação diferente.',
+        expectedImpact: 'Transforma score em decisão operacional real.',
+        urgency: 'Esta semana',
+        accent: '#5A47CF',
+      },
+      {
+        title: 'Monitorar erosão por faixa etária e valor',
+        trigger: 'Faixas mais maduras carregam mais saldo e respondem mal à urgência genérica.',
+        recommendation: 'Cruzar valor, persona e faixa etária antes de acionar estratégia final.',
+        expectedImpact: 'Gera trilha mais precisa e menos desperdício de contato.',
+        urgency: 'Monitorar',
+        accent: '#6D77C7',
+      },
+    ],
+    experiments: [
+      { title: 'Gatilho automático de mudança de canal', copy: 'Testar uma regra que troca o canal assim que risco e evasão sobem juntos.' },
+      { title: 'Ranking de confiança por template', copy: 'Medir quais aberturas elevam legitimidade percebida em jornadas longas.' },
+    ],
+    connectedSignals: [
+      'A leitura anual reforça a tese de que a IA deve sugerir a próxima ação, não só mostrar o dado.',
+      'Clareza, confiança e reentrada continuam sendo os três eixos que conectam landing e dashboard.',
+      'O ganho maior agora vem de decidir cedo o próximo movimento, antes de aumentar a pressão.',
+    ],
+  },
+  all: {
+    heroTitle: 'A IA já prioriza as decisões que mais preservam conversão e recuperabilidade.',
+    heroSummary:
+      'Quando juntamos as quatro janelas, o padrão fica claro: receosos pedem legitimidade, confusos pedem explicação guiada e evasivos pedem mudança real de canal. A próxima melhor ação é operar por persona, não por média.',
+    heroTags: ['Próximas ações'],
+    metrics: [
+      { label: 'Frentes priorizadas', value: '5', detail: 'Leitura consolidada de 4 janelas', tone: 'primary' },
+      { label: 'Persona mais crítica', value: 'Evasiva', detail: 'Maior valor e maior desgaste', tone: 'deep' },
+      { label: 'Ganho rápido', value: 'Receosa', detail: 'Confiança ainda responde cedo', tone: 'neutral' },
+      { label: 'Ajuste estrutural', value: 'Confusa', detail: 'Clareza precisa virar padrão', tone: 'neutral' },
+    ],
+    actions: [
+      {
+        title: 'Padronizar legitimidade em toda a régua',
+        trigger: 'Receosos aparecem em todas as janelas e bloqueiam conversão por medo de golpe.',
+        recommendation: 'Usar domínio oficial, assinatura de marca e prova de segurança como bloco fixo da jornada.',
+        expectedImpact: 'Reduz travas emocionais e aumenta clique qualificado.',
+        urgency: 'Agora',
+        accent: '#7D6CF1',
+      },
+      {
+        title: 'Transformar clareza em camada base para confusos',
+        trigger: 'A persona confusa segue pedindo explicação simples antes de agir.',
+        recommendation: 'Descrever origem, valor e forma de pagamento antes de qualquer urgência forte.',
+        expectedImpact: 'Melhora entendimento e reduz perguntas repetidas.',
+        urgency: 'Agora',
+        accent: '#4431A0',
+      },
+      {
+        title: 'Mover evasivos para trilha de reentrada e canal alternativo',
+        trigger: 'Evasivos concentram tíquete mais alto e pioram quando o canal não muda.',
+        recommendation: 'Criar regra fixa de mudança de canal e reentrada assistida para desgaste comercial.',
+        expectedImpact: 'Preserva valor alto e reduz fuga prolongada.',
+        urgency: 'Esta semana',
+        accent: '#1D255A',
+      },
+      {
+        title: 'Usar score como disparador de ação e não só de leitura',
+        trigger: 'Risco sobe junto com repetição improdutiva e canal mal escolhido.',
+        recommendation: 'Amarrar score, persona e canal para disparar automaticamente a próxima ação.',
+        expectedImpact: 'Dá ao time comercial uma IA realmente executiva.',
+        urgency: 'Esta semana',
+        accent: '#5A47CF',
+      },
+      {
+        title: 'Monitorar coerência entre dashboard e landing',
+        trigger: 'A narrativa do produto depende de mostrar exemplos vivos consistentes nos dois ambientes.',
+        recommendation: 'Manter as amostras vivas conectadas entre simulação de persona, landing e dashboard.',
+        expectedImpact: 'Fortalece demo, marketing e operação em uma mesma leitura.',
+        urgency: 'Monitorar',
+        accent: '#6D77C7',
+      },
+    ],
+    experiments: [
+      { title: 'Orquestração por persona', copy: 'Testar uma régua que muda template, canal e CTA com base na persona detectada.' },
+      { title: 'Próxima ação automática', copy: 'Comparar operação guiada por dado versus operação guiada por recomendação pronta da IA.' },
+    ],
+    connectedSignals: [
+      'O dashboard deixa claro o que agir agora, não só o que aconteceu.',
+      'Gabriela, Jaqueline e Maurício aparecem como amostras vivas que conectam dashboard e landing sem travar a leitura visual.',
+      'A principal melhoria da suíte é fazer score, canal e persona virarem movimento operacional de verdade.',
+    ],
   },
 }
 
@@ -927,7 +1268,7 @@ export const strategyProfiles: Record<
     id: 'firm',
     label: 'Abordagem firme',
     accent: '#1D255A',
-    summary: 'Cadência mais incisiva para preservar recuperabilidade em casos resistentes.',
+    summary: 'Cadência mais incisiva para preservar recuperabilidade em casos evasivos ou tickets altos que já saturaram o WhatsApp.',
     tags: ['Escalonamento', 'Troca de canal', 'Próxima ação diferente'],
     outcomes: ['Recupera casos difíceis', 'Evita repetição improdutiva', 'Sinaliza urgência real'],
     stats: {

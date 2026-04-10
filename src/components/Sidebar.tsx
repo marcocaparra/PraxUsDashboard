@@ -10,6 +10,7 @@ import {
   Network,
   PanelLeftClose,
   PanelLeftOpen,
+  Sparkles,
   WandSparkles,
   X,
 } from 'lucide-react'
@@ -17,6 +18,7 @@ import {
 import type { NavigationGroup, PageId, SectionId } from '../data/dashboardData'
 
 const iconMap = {
+  nextActions: Sparkles,
   dashboard: LayoutDashboard,
   scores: BrainCircuit,
   segmentation: Network,
@@ -123,8 +125,30 @@ function SidebarBody({
             const Icon = iconMap[group.id]
             const expanded = expandedSections[group.id]
             const activeWithin = group.pages.some((page) => page.id === activePage)
+            const isActionCard = group.id === 'nextActions'
 
             if (compact) {
+              if (isActionCard) {
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    onClick={() => {
+                      onExpandFromCollapsed(group.id)
+                      onSelectPage(group.pages[0].id, group.id)
+                    }}
+                    className={joinClassNames(
+                      'sidebar-action-card flex w-full items-center justify-center rounded-[22px] border p-3 text-white transition',
+                      activeWithin ? 'ring-2 ring-white/40' : undefined,
+                    )}
+                    aria-label={group.label}
+                    title={group.label}
+                  >
+                    <Sparkles className="h-5 w-5" />
+                  </button>
+                )
+              }
+
               return (
                 <button
                   key={group.id}
@@ -140,6 +164,36 @@ function SidebarBody({
                   title={group.label}
                 >
                   <Icon className="h-5 w-5" />
+                </button>
+              )
+            }
+
+            if (isActionCard) {
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => onSelectPage(group.pages[0].id, group.id)}
+                  className={joinClassNames(
+                    'sidebar-action-card relative flex w-full items-start justify-between gap-3 rounded-[28px] border p-4 text-left text-white transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    activeWithin ? 'shadow-[0_22px_48px_rgba(68,49,160,0.30)]' : 'shadow-[0_18px_40px_rgba(68,49,160,0.22)]',
+                  )}
+                >
+                  <div className="relative z-10 flex items-start gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/14 text-white">
+                      <Sparkles className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-display text-[1rem] font-semibold tracking-[-0.03em] text-white">
+                        {group.label}
+                      </p>
+                      <p className="mt-2 max-w-[14rem] text-sm font-medium leading-6 text-white/82">
+                        A IA já cruza score, canal e persona para dizer o que fazer agora.
+                      </p>
+                    </div>
+                  </div>
+
+                  <ChevronRight className="relative z-10 mt-1 h-5 w-5 shrink-0 text-white/72" />
                 </button>
               )
             }
@@ -411,7 +465,7 @@ export function Sidebar({
     <>
       <aside
         className={joinClassNames(
-          'glass-panel gradient-stroke hidden lg:sticky lg:top-0 lg:flex lg:h-[calc(100vh-2.5rem)] lg:rounded-[32px]',
+          'glass-panel gradient-stroke hidden lg:sticky lg:top-0 lg:flex lg:h-[calc(100vh-2.5rem)] lg:rounded-[32px] transition-[width,padding] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]',
           collapsed ? 'lg:w-[88px] lg:p-3' : 'lg:w-[312px] lg:p-4',
         )}
       >
