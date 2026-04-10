@@ -274,7 +274,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen px-4 py-5 text-[#16183d] antialiased sm:px-5 lg:px-6 xl:px-7">
+    <div className="min-h-screen px-4 py-5 text-[#16183d] antialiased sm:px-5 lg:h-screen lg:overflow-hidden lg:px-6 xl:px-7">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="grid-halo" />
         <div className="absolute left-[-8%] top-[8%] h-[28rem] w-[28rem] rounded-full bg-[#dfe4fb]/55 blur-[120px]" />
@@ -282,7 +282,7 @@ function App() {
         <div className="absolute bottom-[-12%] left-[30%] h-[18rem] w-[18rem] rounded-full bg-[#f3f5fe]/92 blur-[96px]" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[1488px] items-start justify-start gap-4 xl:justify-center xl:gap-5">
+      <div className="relative mx-auto flex w-full max-w-[1488px] items-start justify-start gap-4 xl:justify-center xl:gap-5 lg:h-[calc(100vh-2.5rem)]">
         <Sidebar
           navigation={navigation}
           activePage={activePage}
@@ -301,7 +301,7 @@ function App() {
           onSelectPage={handleSelectPage}
         />
 
-        <div className="flex min-w-0 w-full max-w-full flex-1 flex-col gap-4 overflow-visible">
+        <div className="dashboard-scroll-shell flex min-w-0 w-full max-w-full flex-1 flex-col gap-4 overflow-visible lg:min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <Surface className="glass-panel px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex flex-col gap-5">
               <div className="flex items-start justify-between gap-3 sm:gap-4">
@@ -362,7 +362,10 @@ function App() {
             </div>
           </Surface>
 
-          <main key={`${activePage}-${activePeriod}`} className="page-reveal flex min-w-0 w-full max-w-full flex-col gap-4">
+          <main
+            key={`${activePage}-${activePeriod}`}
+            className="page-reveal flex min-w-0 w-full max-w-full flex-col gap-4 lg:pb-5"
+          >
             {renderPage(activePage, activePeriod)}
           </main>
         </div>
@@ -452,7 +455,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
                   copy: 'Quer resolver, mas só avança quando vê prova clara de legitimidade e segurança.',
                 },
                 {
-                  name: 'Maurício | persona evasiva',
+                  name: 'Maurício | perfil evasivo',
                   age: '36-52 anos',
                   copy: 'Reconhece a dívida, mas evita o contato quando a régua repete canal e argumento.',
                 },
@@ -812,8 +815,8 @@ function NextActionsPage({ activePeriod }: { activePeriod: PeriodFilter }) {
         ))}
       </MobileRail>
 
-      <MobileRail className="xl:grid-cols-[1.08fr_0.92fr]" itemClassName="mobile-rail-item--wide">
-        <Surface>
+      <div className="space-y-6 xl:grid xl:grid-cols-[1.08fr_0.92fr] xl:items-start xl:gap-6 xl:space-y-0">
+        <Surface className="xl:h-full">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
               <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
@@ -873,62 +876,62 @@ function NextActionsPage({ activePeriod }: { activePeriod: PeriodFilter }) {
           </div>
         </Surface>
 
-        <InsightList title="Leituras que puxam a ação" items={plan.connectedSignals} tone="deep" />
-      </MobileRail>
+        <div className="space-y-6">
+          <InsightList title="Leituras que puxam a ação" items={plan.connectedSignals} tone="deep" />
 
-      <MobileRail className="xl:grid-cols-[0.94fr_1.06fr]" itemClassName="mobile-rail-item--wide">
-        <Surface>
-          <div className="mb-6">
-            <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
-              Melhorias da suíte
-            </h3>
-            <p className="mt-1 text-sm font-medium text-[#72779a]">
-              O produto fica mais forte quando a IA não só explica o problema, mas já organiza a resposta operacional.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {[
-              'Acoplar score + persona + canal para disparar a próxima ação automaticamente.',
-              'Exibir a razão da decisão em linguagem simples para comercial, marketing e cobrança operarem juntos.',
-              'Conectar a landing e o dashboard por amostras vivas, sem depender de narrativa separada.',
-            ].map((item, index) => (
-              <div key={item} className="rounded-[22px] border border-[#edf0fb] bg-[#fafbff] px-4 py-4">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f1eeff] font-semibold text-[#4431A0]">
-                  0{index + 1}
-                </div>
-                <p className="text-sm font-medium leading-7 text-[#606785]">{item}</p>
-              </div>
-            ))}
-          </div>
-        </Surface>
-
-        <Surface>
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <div>
+          <Surface>
+            <div className="mb-6">
               <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
-                Experimentos sugeridos
+                Melhorias da suíte
               </h3>
               <p className="mt-1 text-sm font-medium text-[#72779a]">
-                Testes rápidos para validar o que a IA já identificou como prioritário.
+                O produto fica mais forte quando a IA não só explica o problema, mas já organiza a resposta operacional.
               </p>
             </div>
-            <SectionBadge>Teste</SectionBadge>
-          </div>
 
-          <div className="space-y-4">
-            {plan.experiments.map((experiment) => (
-              <div
-                key={experiment.title}
-                className="rounded-[24px] border border-[#eceffa] bg-[linear-gradient(180deg,#ffffff,#f9faff)] p-5"
-              >
-                <p className="font-semibold text-[#17183f]">{experiment.title}</p>
-                <p className="mt-3 text-sm font-medium leading-7 text-[#676e8d]">{experiment.copy}</p>
+            <div className="space-y-4">
+              {[
+                'Acoplar score + persona + canal para disparar a próxima ação automaticamente.',
+                'Exibir a razão da decisão em linguagem simples para comercial, marketing e cobrança operarem juntos.',
+                'Conectar a landing e o dashboard por amostras vivas, sem depender de narrativa separada.',
+              ].map((item, index) => (
+                <div key={item} className="rounded-[22px] border border-[#edf0fb] bg-[#fafbff] px-4 py-4">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f1eeff] font-semibold text-[#4431A0]">
+                    0{index + 1}
+                  </div>
+                  <p className="text-sm font-medium leading-7 text-[#606785]">{item}</p>
+                </div>
+              ))}
+            </div>
+          </Surface>
+
+          <Surface>
+            <div className="mb-6 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-['Manrope'] text-xl font-bold tracking-[-0.03em] text-[#17183f]">
+                  Experimentos sugeridos
+                </h3>
+                <p className="mt-1 text-sm font-medium text-[#72779a]">
+                  Testes rápidos para validar o que a IA já identificou como prioritário.
+                </p>
               </div>
-            ))}
-          </div>
-        </Surface>
-      </MobileRail>
+              <SectionBadge>Teste</SectionBadge>
+            </div>
+
+            <div className="space-y-4">
+              {plan.experiments.map((experiment) => (
+                <div
+                  key={experiment.title}
+                  className="rounded-[24px] border border-[#eceffa] bg-[linear-gradient(180deg,#ffffff,#f9faff)] p-5"
+                >
+                  <p className="font-semibold text-[#17183f]">{experiment.title}</p>
+                  <p className="mt-3 text-sm font-medium leading-7 text-[#676e8d]">{experiment.copy}</p>
+                </div>
+              ))}
+            </div>
+          </Surface>
+        </div>
+      </div>
     </>
   )
 }

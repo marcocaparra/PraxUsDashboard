@@ -1,4 +1,4 @@
-﻿export type PeriodKey = '30d' | '90d' | '180d' | '360d'
+export type PeriodKey = '30d' | '90d' | '180d' | '360d'
 export type SectionId = 'nextActions' | 'dashboard' | 'scores' | 'segmentation' | 'strategies'
 export type PageId =
   | 'nextActions'
@@ -183,7 +183,7 @@ export const navigation: NavigationGroup[] = [
     label: 'Segmentação',
     pages: [
       { id: 'confused', label: 'Confusa' },
-      { id: 'evasive', label: 'Evasiva' },
+      { id: 'evasive', label: 'Evasivo' },
       { id: 'cautious', label: 'Receosa' },
     ],
   },
@@ -205,7 +205,7 @@ export const pageMeta: Record<PageId, PageMeta> = {
     title: 'Próxima melhor ação',
     eyebrow: 'Descubra qual é a melhor ação pra tomar',
     description:
-      'Camada acionável que cruza inadimplência, score, canal e persona para dizer o que a operação deve fazer agora.',
+      'Camada acionável que cruza todos os dados da plataforma para dizer o que a operação deve fazer agora.',
   },
   overview: {
     section: 'dashboard',
@@ -258,7 +258,7 @@ export const pageMeta: Record<PageId, PageMeta> = {
   },
   evasive: {
     section: 'segmentation',
-    title: 'Persona evasiva',
+    title: 'Evasivo',
     eyebrow: 'Persona comportamental',
     description:
       'Perfis que conhecem a dívida, mas evitam o contato por desgaste anterior, atrito com a empresa ou baixa disposição para reabrir conversa.',
@@ -432,7 +432,7 @@ export const overviewByPeriod: Record<PeriodKey, OverviewSnapshot> = {
     highlights: [
       'A régua adaptativa preservou estabilidade mesmo com expansão de 34% do saldo em aberto.',
       'Ticket alto se concentra em jornadas longas com necessidade de negociação assistida.',
-      'Personas evasiva e confusa somam mais da metade do valor total em cobrança.',
+      'Os perfis confusa e evasivo somam mais da metade do valor total em cobrança.',
     ],
     alerts: [
       'Resistência elevada cresce de forma consistente após 45 dias de atraso.',
@@ -842,7 +842,7 @@ export const segmentProfiles: Record<
   },
   evasive: {
     id: 'evasive',
-    label: 'Evasiva',
+    label: 'Evasivo',
     accent: '#5A47CF',
     summary: 'Sabe que existe uma pendência, mas evita contato por trauma anterior, fricção com a empresa ou desgaste relacional.',
     typicalBehavior: 'Ignora os primeiros toques, posterga resposta e melhora quando a régua muda canal e reduz repetição.',
@@ -953,7 +953,7 @@ export const nextActionPlansByPeriod: Record<PeriodKey | 'all', NextActionSnapsh
     heroTags: ['Próximas ações'],
     metrics: [
       { label: 'Frentes priorizadas', value: '5', detail: 'Ações com impacto imediato', tone: 'primary' },
-      { label: 'Maior alerta', value: 'Evasiva', detail: 'Exige reentrada e troca de canal', tone: 'deep' },
+      { label: 'Maior alerta', value: 'Evasivo', detail: 'Exige reentrada e troca de canal', tone: 'deep' },
       { label: 'Risco em alta', value: '514 casos', detail: 'Clientes já pedem ação diferente', tone: 'neutral' },
       { label: 'Canal a revisar', value: 'WhatsApp', detail: 'Perde força quando repete CTA', tone: 'neutral' },
     ],
@@ -1016,7 +1016,7 @@ export const nextActionPlansByPeriod: Record<PeriodKey | 'all', NextActionSnapsh
     heroTags: ['Próximas ações'],
     metrics: [
       { label: 'Frentes priorizadas', value: '5', detail: 'Ações com impacto estrutural', tone: 'primary' },
-      { label: 'Maior ticket', value: 'Evasiva', detail: 'Valor alto e atraso longo', tone: 'deep' },
+      { label: 'Maior ticket', value: 'Evasivo', detail: 'Valor alto e atraso longo', tone: 'deep' },
       { label: 'Pressão de risco', value: '688 casos', detail: 'Clientes em alto risco', tone: 'neutral' },
       { label: 'Ganho mais limpo', value: 'Receosa', detail: 'Confiança ainda converte rápido', tone: 'neutral' },
     ],
@@ -1080,7 +1080,7 @@ export const nextActionPlansByPeriod: Record<PeriodKey | 'all', NextActionSnapsh
     metrics: [
       { label: 'Frentes priorizadas', value: '5', detail: 'Ações de preservação da carteira', tone: 'primary' },
       { label: 'Risco máximo', value: '842 casos', detail: 'Casos em alto risco', tone: 'deep' },
-      { label: 'Persona mais cara', value: 'Evasiva', detail: 'Tíquete alto e baixa resposta', tone: 'neutral' },
+      { label: 'Persona mais cara', value: 'Evasivo', detail: 'Tíquete alto e baixa resposta', tone: 'neutral' },
       { label: 'Janela sensível', value: '50+ dias', detail: 'Onde repetir custa mais caro', tone: 'neutral' },
     ],
     actions: [
@@ -1142,7 +1142,7 @@ export const nextActionPlansByPeriod: Record<PeriodKey | 'all', NextActionSnapsh
     heroTags: ['Próximas ações'],
     metrics: [
       { label: 'Frentes priorizadas', value: '5', detail: 'Leitura consolidada de 4 janelas', tone: 'primary' },
-      { label: 'Persona mais crítica', value: 'Evasiva', detail: 'Maior valor e maior desgaste', tone: 'deep' },
+      { label: 'Persona mais crítica', value: 'Evasivo', detail: 'Maior valor e maior desgaste', tone: 'deep' },
       { label: 'Ganho rápido', value: 'Receosa', detail: 'Confiança ainda responde cedo', tone: 'neutral' },
       { label: 'Ajuste estrutural', value: 'Confusa', detail: 'Clareza precisa virar padrão', tone: 'neutral' },
     ],
@@ -1195,7 +1195,7 @@ export const nextActionPlansByPeriod: Record<PeriodKey | 'all', NextActionSnapsh
     connectedSignals: [
       'O dashboard deixa claro o que agir agora, não só o que aconteceu.',
       'Gabriela, Jaqueline e Maurício aparecem como amostras vivas que conectam dashboard e landing sem travar a leitura visual.',
-      'A principal melhoria da suíte é fazer score, canal e persona virarem movimento operacional de verdade.',
+      'A principal melhoria da suíte é fazer todos os dados da plataforma virarem movimento operacional de verdade.',
     ],
   },
 }

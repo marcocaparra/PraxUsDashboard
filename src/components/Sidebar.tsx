@@ -138,7 +138,7 @@ function SidebarBody({
                       onSelectPage(group.pages[0].id, group.id)
                     }}
                     className={joinClassNames(
-                      'sidebar-action-card flex w-full items-center justify-center rounded-[22px] border p-3 text-white transition',
+                      'sidebar-action-card sidebar-action-card--compact flex w-full items-center justify-center rounded-[22px] border p-3 text-white transition-[transform,box-shadow,background-position] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
                       activeWithin ? 'ring-2 ring-white/40' : undefined,
                     )}
                     aria-label={group.label}
@@ -175,19 +175,19 @@ function SidebarBody({
                   type="button"
                   onClick={() => onSelectPage(group.pages[0].id, group.id)}
                   className={joinClassNames(
-                    'sidebar-action-card group relative flex w-full items-start justify-between gap-3 rounded-[28px] border border-white/12 p-4 text-left text-white transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[0_18px_40px_rgba(68,49,160,0.22)] hover:scale-[1.02] hover:border-white/24 hover:shadow-[0_28px_56px_rgba(68,49,160,0.4)]',
+                    'sidebar-action-card group relative flex w-full items-start justify-between gap-3 rounded-[28px] border border-white/12 p-4 text-left text-white transition-[transform,box-shadow,background-position] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[0_16px_34px_rgba(68,49,160,0.18)] hover:scale-[1.01] hover:border-white/24 hover:shadow-[0_24px_46px_rgba(68,49,160,0.26)]',
                   )}
                 >
                   <div className="relative z-10 flex items-start gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/14 text-white group-hover:bg-white/20 transition-colors duration-200">
                       <Sparkles className="h-5 w-5" />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-1">
                       <p className="font-display text-[1rem] font-semibold tracking-[-0.03em] text-white">
                         {group.label}
                       </p>
-                      <p className="mt-1 max-w-[14rem] text-sm font-medium leading-6 text-white/82">
-                        A IA já cruza score, canal e persona para dizer o que fazer agora.
+                      <p className="max-w-[14.8rem] text-sm font-medium leading-5 text-white/82">
+                        A IA já cruza todos os dados da plataforma para dizer o que fazer agora.
                       </p>
                     </div>
                   </div>
@@ -464,7 +464,7 @@ export function Sidebar({
     <>
       <aside
         className={joinClassNames(
-          'glass-panel gradient-stroke hidden lg:sticky lg:top-0 lg:flex lg:h-[calc(100vh-2.5rem)] lg:rounded-[32px] transition-[width,padding] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'glass-panel gradient-stroke hidden lg:sticky lg:top-0 lg:flex lg:h-[calc(100vh-2.5rem)] lg:rounded-[32px] transition-[width,padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
           collapsed ? 'lg:w-[88px] lg:p-3' : 'lg:w-[312px] lg:p-4',
         )}
       >
