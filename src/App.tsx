@@ -81,10 +81,12 @@ function average(values: number[], digits = 0) {
 
 function aggregateTrendSeries(seriesList: Array<{ label: string; value: number }[]>) {
   const base = seriesList[seriesList.length - 1] ?? []
-  return base.map((point, index) => ({
-    label: point.label,
-    value: average(seriesList.map((series) => series[index]?.value ?? point.value), 1),
-  }))
+  return base.map((point) => {
+    const values = seriesList
+      .map((series) => series.find((p) => p.label === point.label)?.value)
+      .filter((v): v is number => v !== undefined)
+    return { label: point.label, value: average(values.length ? values : [point.value], 1) }
+  })
 }
 
 function aggregateBars<T extends { label: string; value: number; color: string; note?: string }>(
@@ -237,7 +239,7 @@ function App() {
     }
   }, [subscribedPages])
 
-  const meta = pageMeta[activePage]
+  const meta = pageMeta[activePage] ?? pageMeta['overview']
   const snapshot = getOverviewSnapshot(activePeriod)
   const activeSectionLabel = navigation.find((group) => group.id === meta.section)?.label ?? 'Dashboard'
   const isSubscribed = Boolean(subscribedPages[activePage])
@@ -686,6 +688,7 @@ function renderPage(activePage: PageId, activePeriod: PeriodFilter) {
   }
 
   const strategy = strategyProfiles[activePage]
+  if (!strategy) return <OverviewPage activePeriod={activePeriod} />
   const strategyStats = getStrategyStats(strategy.stats, activePeriod)
 
   return (
