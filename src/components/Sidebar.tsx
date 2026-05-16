@@ -76,11 +76,11 @@ function SidebarBody({
           compact ? 'justify-center' : 'justify-between',
         )}
       >
-        <div className={joinClassNames('flex items-center gap-1', compact ? 'hidden' : undefined)}>
-          <img src="/praxus-logo-mark.png" alt="Logo da PraxUs AI" className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
-          <div className="leading-none">
-            <div className="font-display text-[1.45rem] font-medium tracking-[-0.05em] text-[#182042] sm:text-[1.75rem]">
-              PraxUs <span className="animated-ai-gradient font-semibold">AI</span>
+        <div className={joinClassNames('flex items-center gap-0', compact ? 'hidden' : undefined)}>
+          <img src="/praxus-logo-mark.png" alt="Logo da PraxUs AI" className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10" />
+          <div className="leading-none" style={{ marginLeft: '-4px' }}>
+            <div className="font-display text-[1.1rem] font-semibold tracking-[-0.04em] text-[#182042] sm:text-[1.2rem]">
+              PraxUs <span className="animated-ai-gradient">AI</span>
             </div>
           </div>
         </div>
