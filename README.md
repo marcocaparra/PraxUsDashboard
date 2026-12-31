@@ -1,6 +1,6 @@
 # PraxUs — Dashboard de gestão e análise de cobranças
 
-O painel da PraxUs AI demonstra como um gestor poderia decidir quais cobranças priorizar, que canal usar e como adaptar a conversa ao perfil do cliente. A equipe desenvolveu o projeto no **Innovation Fest**, organizado pelo **ENIAC Lab** e pela **Sinc Finance**, e conquistou o **2º lugar entre sete equipes**.
+Neste painel da PraxUs AI, mostramos como um gestor poderia decidir quais cobranças priorizar, que canal usar e como adaptar a conversa ao perfil do cliente. Desenvolvemos o projeto no **Innovation Fest**, organizado pelo **ENIAC Lab** e pela **Sinc Finance**, e conquistamos o **2º lugar entre sete equipes**.
 
 [Abrir o dashboard](https://praxus-ai-dashboard.vercel.app/) · [Conhecer a proposta](https://praxusai.vercel.app/) · [Explorar o chatbot](https://praxus-ai-chat.vercel.app/)
 
